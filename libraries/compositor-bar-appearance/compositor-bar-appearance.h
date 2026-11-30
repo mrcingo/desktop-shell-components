@@ -12,6 +12,10 @@
  * the bar does not set it.
  */
 
+enum {
+    COMPOSITOR_BAR_TALLEST_HEIGHT = 1000, // larger heights from the reply are ignored
+};
+
 struct compositor_bar_appearance {
     char *font;                 // a Pango font description, such as "Monaspace Neon 10"
     char *background_color;     // bar background
@@ -21,6 +25,7 @@ struct compositor_bar_appearance {
     char *accent_text_color;    // focused workspace text
     char *border_color;         // active workspace border
     char *urgent_color;         // urgent workspace background
+    int   bar_height;           // pixels; 0 when sway sizes the bar to its font
 };
 
 struct compositor_bar_appearance *compositor_bar_appearance_parse(JsonNode *bar_configuration);

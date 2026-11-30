@@ -12,6 +12,7 @@ executable(
         '-DINSTALLED_DATA_DIRECTORY="@0@"'.format(shared_data_directory),
     ],
     dependencies: [
+        compositor_bar_appearance_dependency,
         compositor_matched_appearance_dependency,
         compositor_state_tracker_dependency,
         shared_style_sheets_dependency,

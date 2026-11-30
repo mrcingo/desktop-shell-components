@@ -1,57 +1,40 @@
 #include "workspace-window-bar-tab-strip.h"
 
-/* CSS classes telling how a group's windows share the screen. */
+/* CSS classes telling how a window shares the screen. */
 static const char *const arrangement_class_names[] = {
     [WINDOW_TAB_ARRANGEMENT_TILED_TOGETHER]   = "tiled-together",
     [WINDOW_TAB_ARRANGEMENT_SNAPPED_TOGETHER] = "snapped-together",
     [WINDOW_TAB_ARRANGEMENT_TILED_ALONE]      = "tiled-alone",
     [WINDOW_TAB_ARRANGEMENT_FLOATING_ALONE]   = "floating-alone",
+    [WINDOW_TAB_ARRANGEMENT_AS_OPENED]        = "as-opened",
 };
 
-static GtkWidget *
-create_group_box(
-    const struct window_tab_group *group
+G_STATIC_ASSERT(G_N_ELEMENTS(arrangement_class_names) == WINDOW_TAB_ARRANGEMENT_AS_OPENED + 1);
+
+static void
+append_gap(
+    GtkWidget *entry_row
 )
 {
-    GtkWidget *group_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    GtkWidget *gap = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 
-    gtk_widget_add_css_class(group_box, "workspace-window-bar-group");
-    gtk_widget_add_css_class(group_box, arrangement_class_names[group->arrangement]);
-
-    return group_box;
+    gtk_widget_add_css_class(gap, "workspace-window-bar-gap");
+    gtk_box_append(GTK_BOX(entry_row), gap);
 }
 
 static void
-append_group_windows(
-    GtkWidget                                          *container,
+append_group(
+    GtkWidget                                          *entry_row,
     const struct window_tab_group                      *group,
     const struct workspace_window_bar_tab_strip_layout *layout
 )
 {
     for (guint i = 0; i < group->windows->len; i++) {
-        gtk_box_append(
-            GTK_BOX(container),
-            layout->create_window_entry(layout->user_data, g_ptr_array_index(group->windows, i))
-        );
+        GtkWidget *entry = layout->create_window_entry(layout->user_data, g_ptr_array_index(group->windows, i));
+
+        gtk_widget_add_css_class(entry, arrangement_class_names[group->arrangement]);
+        gtk_box_append(GTK_BOX(entry_row), entry);
     }
-}
-
-static void
-append_group(
-    GtkWidget                                          *workspace_box,
-    const struct window_tab_group                      *group,
-    const struct workspace_window_bar_tab_strip_layout *layout
-)
-{
-    if (!layout->joins_groups) {
-        append_group_windows(workspace_box, group, layout);
-        return;
-    }
-
-    GtkWidget *group_box = create_group_box(group);
-
-    append_group_windows(group_box, group, layout);
-    gtk_box_append(GTK_BOX(workspace_box), group_box);
 }
 
 static GtkWidget *
@@ -63,28 +46,41 @@ create_workspace_name(
 
     gtk_widget_add_css_class(name_label, "workspace-window-bar-workspace-name");
 
+    if (workspace->is_shown) {
+        gtk_widget_add_css_class(name_label, "shown-workspace");
+    }
+
     return name_label;
 }
 
-static GtkWidget *
-create_workspace_box(
+/* Groups of one workspace are apart; the first follows the workspace's name directly. */
+static bool
+needs_gap_before_group(
+    const struct workspace_window_bar_tab_strip_layout *layout,
+    guint                                               group_index
+)
+{
+    if (group_index == 0) {
+        return false;
+    }
+
+    return layout->separates_groups;
+}
+
+static void
+append_groups(
+    GtkWidget                                          *entry_row,
     const struct window_tab_workspace                  *workspace,
     const struct workspace_window_bar_tab_strip_layout *layout
 )
 {
-    GtkWidget *workspace_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    for (guint i = 0; i < workspace->groups->len; i++) {
+        if (needs_gap_before_group(layout, i)) {
+            append_gap(entry_row);
+        }
 
-    gtk_widget_add_css_class(workspace_box, "workspace-window-bar-workspace");
-
-    if (workspace->is_shown) {
-        gtk_widget_add_css_class(workspace_box, "shown-workspace");
+        append_group(entry_row, g_ptr_array_index(workspace->groups, i), layout);
     }
-
-    if (layout->shows_workspace_names) {
-        gtk_box_append(GTK_BOX(workspace_box), create_workspace_name(workspace));
-    }
-
-    return workspace_box;
 }
 
 static void
@@ -94,13 +90,11 @@ append_workspace(
     const struct workspace_window_bar_tab_strip_layout *layout
 )
 {
-    GtkWidget *workspace_box = create_workspace_box(workspace, layout);
-
-    for (guint i = 0; i < workspace->groups->len; i++) {
-        append_group(workspace_box, g_ptr_array_index(workspace->groups, i), layout);
+    if (layout->shows_workspace_names) {
+        gtk_box_append(GTK_BOX(entry_row), create_workspace_name(workspace));
     }
 
-    gtk_box_append(GTK_BOX(entry_row), workspace_box);
+    append_groups(entry_row, workspace, layout);
 }
 
 void
@@ -113,6 +107,10 @@ workspace_window_bar_tab_strip_fill(
     GPtrArray *workspaces = window_tab_strip_grouping_get_workspaces(strip);
 
     for (guint i = 0; i < workspaces->len; i++) {
+        if (i > 0) {
+            append_gap(entry_row);
+        }
+
         append_workspace(entry_row, g_ptr_array_index(workspaces, i), layout);
     }
 }

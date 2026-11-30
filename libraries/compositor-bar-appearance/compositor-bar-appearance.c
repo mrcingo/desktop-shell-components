@@ -60,6 +60,46 @@ font_without_prefix(
     return g_strdup(font);
 }
 
+static bool
+is_believable_bar_height(
+    int64_t bar_height
+)
+{
+    if (bar_height < 0) {
+        return false;
+    }
+
+    return bar_height <= COMPOSITOR_BAR_TALLEST_HEIGHT;
+}
+
+/* sway reports 0 for a bar sized to its font. */
+static int
+read_bar_height(
+    JsonObject *configuration
+)
+{
+    int64_t bar_height = 0;
+
+    if (!typed_json_lookup_integer_member(configuration, "bar_height", &bar_height)) {
+        return 0;
+    }
+
+    return is_believable_bar_height(bar_height) ? (int)bar_height : 0;
+}
+
+static void
+read_colors(
+    struct compositor_bar_appearance *appearance,
+    JsonObject                       *colors
+)
+{
+    for (size_t i = 0; i < G_N_ELEMENTS(color_fields); i++) {
+        *field_at(appearance, color_fields[i].field_offset) = g_strdup(
+            typed_json_lookup_string_member(colors, color_fields[i].sway_color_name)
+        );
+    }
+}
+
 struct compositor_bar_appearance *
 compositor_bar_appearance_parse(
     JsonNode *bar_configuration
@@ -69,13 +109,10 @@ compositor_bar_appearance_parse(
     JsonObject                       *colors        = typed_json_lookup_object_member(configuration, "colors");
     struct compositor_bar_appearance *appearance    = g_new0(struct compositor_bar_appearance, 1);
 
-    appearance->font = font_without_prefix(typed_json_lookup_string_member(configuration, "font"));
+    appearance->font       = font_without_prefix(typed_json_lookup_string_member(configuration, "font"));
+    appearance->bar_height = read_bar_height(configuration);
 
-    for (size_t i = 0; i < G_N_ELEMENTS(color_fields); i++) {
-        *field_at(appearance, color_fields[i].field_offset) = g_strdup(
-            typed_json_lookup_string_member(colors, color_fields[i].sway_color_name)
-        );
-    }
+    read_colors(appearance, colors);
 
     return appearance;
 }

@@ -322,6 +322,63 @@ window_tab_strip_grouping_arrange(
     return strip;
 }
 
+static int
+compare_opening_order(
+    const void *first_element,
+    const void *second_element
+)
+{
+    const struct compositor_window *first  = *(const struct compositor_window *const *)first_element;
+    const struct compositor_window *second = *(const struct compositor_window *const *)second_element;
+
+    return (first->container_id > second->container_id) - (first->container_id < second->container_id);
+}
+
+static struct window_tab_strip *
+create_strip_without_groups(void)
+{
+    struct window_tab_strip *strip = g_new0(struct window_tab_strip, 1);
+
+    strip->snapped_groups = snapped_window_groups_new();
+    strip->workspaces     = g_ptr_array_new_with_free_func(free_tab_workspace);
+
+    return strip;
+}
+
+static struct window_tab_workspace *
+add_unnamed_workspace(
+    struct window_tab_strip *strip
+)
+{
+    struct window_tab_workspace *workspace = g_new0(struct window_tab_workspace, 1);
+
+    *workspace = (struct window_tab_workspace){
+        .workspace_name = "",
+        .is_shown       = true,
+        .groups         = g_ptr_array_new_with_free_func(free_tab_group),
+    };
+
+    g_ptr_array_add(strip->workspaces, workspace);
+
+    return workspace;
+}
+
+struct window_tab_strip *
+window_tab_strip_grouping_list_as_opened(
+    const struct compositor_window_tree *tree,
+    const struct compositor_output      *output
+)
+{
+    const GPtrArray         *windows = choose_listed_windows(tree, output);
+    struct window_tab_strip *strip   = create_strip_without_groups();
+    struct window_tab_group *group   = add_group(add_unnamed_workspace(strip), WINDOW_TAB_ARRANGEMENT_AS_OPENED, NULL);
+
+    g_ptr_array_extend(group->windows, (GPtrArray *)windows, NULL, NULL);
+    g_ptr_array_sort(group->windows, compare_opening_order);
+
+    return strip;
+}
+
 void
 window_tab_strip_grouping_destroy(
     struct window_tab_strip *strip

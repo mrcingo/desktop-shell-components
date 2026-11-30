@@ -20,6 +20,7 @@ enum window_tab_arrangement {
     WINDOW_TAB_ARRANGEMENT_SNAPPED_TOGETHER, // floating windows snapped side by side
     WINDOW_TAB_ARRANGEMENT_TILED_ALONE,      // the only tiled window of its workspace
     WINDOW_TAB_ARRANGEMENT_FLOATING_ALONE,   // a floating window not snapped beside another
+    WINDOW_TAB_ARRANGEMENT_AS_OPENED,        // every window, in the order it was opened
 };
 
 struct window_tab_group {
@@ -42,6 +43,15 @@ struct window_tab_strip;
  */
 struct window_tab_strip *
 window_tab_strip_grouping_arrange(const struct compositor_window_tree *tree, const struct compositor_output *output);
+
+/*
+ * The same windows in the order they were opened, which never changes as
+ * windows are focused, tiled, snapped or moved: one unnamed workspace entry
+ * with one AS_OPENED group. sway numbers windows as it creates them, so
+ * their container IDs give that order.
+ */
+struct window_tab_strip *
+window_tab_strip_grouping_list_as_opened(const struct compositor_window_tree *tree, const struct compositor_output *output);
 
 void window_tab_strip_grouping_destroy(struct window_tab_strip *strip);
 

@@ -28,6 +28,7 @@ struct workspace_window_bar_settings {
     bool  lists_every_workspace; // otherwise only the workspace shown on the bar's monitor
     bool  shows_tabs;            // browser-like tabs, grouped by shared screen; otherwise buttons
     bool  shows_close_buttons;   // on each tab
+    bool  keeps_opening_order;   // windows never move; otherwise grouped by workspace and shared screen
 
     enum workspace_window_bar_click_action click_actions[WORKSPACE_WINDOW_BAR_MOUSE_BUTTON_COUNT];
 };

@@ -6,6 +6,7 @@
 static const char *const position_choices[]     = {"bottom", "top", NULL};
 static const char *const window_list_choices[]  = {"workspace", "all", NULL};
 static const char *const style_choices[]        = {"buttons", "tabs", NULL};
+static const char *const order_choices[]        = {"opened", "workspace", NULL};
 static const char *const click_action_choices[] = {"focus", "close", "nothing", "menu", NULL};
 
 static const struct {
@@ -28,6 +29,7 @@ static const struct program_configuration_key known_keys[] = {
     {"bar",        "windows"        },
     {"bar",        "style"          },
     {"bar",        "close-buttons"  },
+    {"bar",        "order"          },
     {"appearance", "follow-sway-bar"},
     {NULL,         NULL             },
 };
@@ -83,7 +85,9 @@ read_window_list_settings(
                                           0
                                       ) == 1;
     settings->shows_tabs = program_configuration_file_read_choice(configuration, "bar", "style", style_choices, 0) == 1;
-    settings->shows_close_buttons = program_configuration_file_read_boolean(configuration, "bar", "close-buttons", true);
+    settings->shows_close_buttons = program_configuration_file_read_boolean(configuration, "bar", "close-buttons", false);
+    settings->keeps_opening_order = program_configuration_file_read_choice(configuration, "bar", "order", order_choices, 0) ==
+                                    0;
 }
 
 static void
