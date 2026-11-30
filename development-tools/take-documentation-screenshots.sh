@@ -59,6 +59,14 @@ take_login_screenshot() {
     kill $!
 }
 
+# Made-up networks, in the sway bar's theme; a real scan would show the neighbours' names.
+take_network_chooser_screenshot() {
+    XDG_CONFIG_HOME="$output_directory/sway-theme-home" "$build_directory/libraries/network-connection-chooser-widget/network-connection-chooser-widget-preview" "$tools_directory/../shared-data" list >> "$output_directory/programs.log" 2>&1 &
+    sleep 1.5
+    grim -g "1550,22 372x462" "$images_directory/network-connection-chooser.png"
+    kill $!
+}
+
 trap clean_up EXIT
 mkdir -p "$images_directory"
 require_built_programs \
@@ -66,8 +74,10 @@ require_built_programs \
     programs/window-switcher/desktop-shell-window-switcher \
     programs/print-sway-theme/desktop-shell-print-sway-theme \
     libraries/login-form-widget/login-form-widget-preview \
+    libraries/network-connection-chooser-widget/network-connection-chooser-widget-preview \
     development-tools/send-virtual-key-presses
 start_headless_compositor
 open_documentation_windows
 take_desktop_screenshots
 take_login_screenshots
+take_network_chooser_screenshot

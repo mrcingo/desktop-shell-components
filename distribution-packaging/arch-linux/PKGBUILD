@@ -16,6 +16,7 @@ pkgname=(
     desktop-shell-notification-daemon
     desktop-shell-tray-click-window-focus
     desktop-shell-window-snap
+    desktop-shell-network-connection-chooser
 )
 pkgver=1.6.0
 pkgrel=1
@@ -159,6 +160,7 @@ package_desktop-shell-system-status-line() {
         'power-profiles-daemon: power profile'
         'bluez: Bluetooth'
         'desktop-shell-notification-daemon: notifications in the bar'
+        'desktop-shell-network-connection-chooser: choose a network by clicking the network block'
     )
     backup=(etc/xdg/desktop-shell-components/system-status-line.ini)
     install=desktop-shell-system-status-line.install
@@ -243,4 +245,20 @@ package_desktop-shell-window-snap() {
     _take_program desktop-shell-window-snap
     _take_files usr/share/desktop-shell-components/window-snap.css etc/sway/config.d/60-desktop-shell-window-snap.conf
     _take_files etc/xdg/desktop-shell-components/window-snap.ini
+}
+
+package_desktop-shell-network-connection-chooser() {
+    pkgdesc='Wi-Fi, wired and VPN chooser opened from the sway bar, like the Windows network flyout'
+    depends=(desktop-shell-components-common glib2 glibc gtk4 gtk4-layer-shell json-glib networkmanager sway)
+    optdepends=(
+        'desktop-shell-system-status-line: opens the chooser from the bar'
+        'nm-connection-editor: the Network settings button'
+    )
+    backup=(etc/xdg/desktop-shell-components/network-connection-chooser.ini)
+    install=desktop-shell-network-connection-chooser.install
+
+    _install_into_staging
+    _take_program desktop-shell-network-connection-chooser
+    _take_files usr/share/desktop-shell-components/network-connection-chooser.css
+    _take_files etc/xdg/desktop-shell-components/network-connection-chooser.ini
 }

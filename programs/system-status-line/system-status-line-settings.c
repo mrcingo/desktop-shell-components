@@ -126,7 +126,7 @@ static const struct block_description block_descriptions[SYSTEM_STATUS_LINE_BLOC
      -1,
      0                                                                                                                                            },
     {"attention",       attention_formats,       {"focus-urgent-window", "", "", "", ""},                                               -1, -1, 0 },
-    {"network",         network_formats,         {"nm-connection-editor", "", "", "", ""},                                              -1, -1, 0 },
+    {"network",         network_formats,         {"desktop-shell-network-connection-chooser", "", "nm-connection-editor", "", ""},      -1, -1, 0 },
     {"traffic",         traffic_formats,         {"", "", "", "", ""},                                                                  -1, -1, 2 },
     {"bluetooth",       bluetooth_formats,       {"toggle-bluetooth", "", "", "", ""},                                                  -1, -1, 0 },
     {"processor",       processor_formats,       {"", "", "", "", ""},                                                                  80, 95, 2 },

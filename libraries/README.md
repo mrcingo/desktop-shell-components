@@ -91,6 +91,18 @@ Each library does one job. A library only uses the ones above it.
 | `status-bar-block-encoding`       | Write swaybar's status line protocol                             |
 | `status-bar-click-decoding`       | Read swaybar's click events                                      |
 | `clock-boundary-timing`           | Wake a clock exactly when the shown time changes                 |
+| `wireless-network-list`           | Wi-Fi networks from scanned access points: merged, sorted, safe names |
+| `wireless-password-rules`         | Whether a typed Wi-Fi password can work, and why not             |
+| `wireless-profile-settings`       | NetworkManager settings for joining a network, or a new password |
+| `network-manager-connection-profiles` | Saved connections and which are in use                      |
+| `network-manager-wireless-device` | The Wi-Fi device, on or off, and the access points it found      |
+| `network-manager-connection-overview` | All of the above, read again when NetworkManager signals    |
+| `network-manager-connection-requests` | Connect, disconnect, forget, scan; follow each attempt to its end |
+| `bar-anchored-panel-placement`    | Where a panel opened from a bar goes, next to the bar            |
+| `widget-box-assembly`             | A box of widgets in one call                                     |
+| `wireless-network-row-widget`     | One Wi-Fi network in a list: connect, password, disconnect, forget |
+| `network-profile-row-widget`      | One saved wired or VPN connection in a list                      |
+| `network-connection-chooser-widget` | The network chooser panel                                      |
 
 ## Adding a library
 

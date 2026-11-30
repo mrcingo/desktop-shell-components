@@ -1,0 +1,70 @@
+desktop-shell-network-connection-chooser(1)
+
+# NAME
+
+desktop-shell-network-connection-chooser - choose a network, opened from the bar
+
+# SYNOPSIS
+
+*desktop-shell-network-connection-chooser* [*-c* _FILE_] [*-s* _FILE_]
+
+# DESCRIPTION
+
+*desktop-shell-network-connection-chooser* shows a panel next to the sway
+bar, below the pointer, like the Wi-Fi flyout of Windows: Wi-Fi on or off,
+the networks in reach with their signal, and saved wired and VPN
+connections. Activate a network (click, or Enter) to open it, then Connect,
+Disconnect or Forget it. A new network with a password asks for it; a
+network joined for the first time is forgotten again when joining fails, so
+a mistyped password is never kept. A wrong password for a saved network asks
+for the new one and saves it. Activating a wired or VPN connection connects
+or disconnects it. Enterprise and WEP networks are joined in the settings.
+
+The program runs only while the panel is open. A click outside it, the bar
+included, or Escape closes it; so does opening the settings. A second copy
+started while one is open leaves at once.
+
+It talks to NetworkManager over the system bus; NetworkManager asks polkit
+whether the user may change the network. Passwords are never logged or
+put on a command line, and are wiped from this program's memory once sent.
+
+The system status line opens it with a left click on its network block:
+
+```
+[network]
+left-click = desktop-shell-network-connection-chooser
+```
+
+# OPTIONS
+
+*-h, --help*
+	Show the help message and exit.
+
+*-c, --config* _FILE_
+	Read settings from _FILE_ instead of the usual places.
+
+*-s, --style* _FILE_
+	Load _FILE_ instead of the shipped network-connection-chooser.css.
+
+# SETTINGS
+
+Read from _$XDG_CONFIG_HOME/desktop-shell-components/network-connection-chooser.ini_,
+else _@sysconfdir@/xdg/desktop-shell-components/network-connection-chooser.ini_.
+All are optional and apply the next time the panel opens.
+
+*[panel]*
+	*width* = pixels, 240 to 1200++
+	*scan-on-open* = _true_|_false_++
+	*settings-command* = a command, run without a shell; empty does nothing
+
+*[appearance]*
+	*follow-sway-bar* = _true_|_false_
+
+# STYLING
+
+_network-connection-chooser.css_ lays out the panel with the theme's color
+variables from _shared-theme.css_.
+
+# SEE ALSO
+
+*desktop-shell-system-status-line*(1), *nmcli*(1), *nm-connection-editor*(1)

@@ -4,7 +4,7 @@
 
 **Completely vibecoded. Use at your own risk.**
 
-Login screen, window bar, Alt+Tab switcher and title bar text for sway. They take their
+Login screen, window bar, Alt+Tab switcher, network chooser and title bar text for sway. They take their
 colors and font from your sway bar, or from your GTK theme.
 
 ![Window bar at the bottom and the Alt+Tab switcher](documentation/images/desktop.png)
@@ -20,6 +20,7 @@ colors and font from your sway bar, or from your GTK theme.
 | [tray click window focus](programs/tray-click-window-focus) | clicking a tray icon brings up its window       |
 | [system status line](programs/system-status-line)       | network, battery, CPU, memory and more in the bar |
 | [notification daemon](programs/notification-daemon)     | notifications with sounds, shown in the status bar |
+| [network chooser](programs/network-connection-chooser)  | click the network in the bar: switch Wi-Fi networks, VPN, wired |
 | [login greeter](programs/login-greeter)                  | a login screen for greetd                         |
 
 ## Install

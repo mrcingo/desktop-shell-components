@@ -15,7 +15,9 @@ turns do-not-disturb on or off. With nothing unread a quiet "0" keeps the
 block's place.
 
 Click and scroll on other blocks: left click on "ATTN" focuses the window
-asking for attention; left click mutes the volume, switches the power
+asking for attention; left click on the network opens the
+[network chooser](../network-connection-chooser) (right click opens
+nm-connection-editor); left click mutes the volume, switches the power
 profile or Bluetooth and the clock's format; scrolling changes volume and
 brightness; right click on the volume opens pavucontrol.
 

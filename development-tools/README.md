@@ -18,7 +18,15 @@ with a fake sound player:
 
     development-tools/test-notification-daemon-in-headless-compositor.sh build OUTPUT_DIRECTORY
 
+Test the network chooser in a headless sway (reads NetworkManager, changes
+nothing), or preview it with made-up networks:
+
+    meson compile -C build send-virtual-key-presses send-virtual-pointer-events
+    development-tools/test-network-chooser-in-headless-compositor.sh build OUTPUT_DIRECTORY
+    meson compile -C build network-connection-chooser-widget-preview
+    development-tools/preview-network-chooser-in-headless-compositor.sh build SCREENSHOT [list|wrong-password|failed|off]
+
 Retake the README images:
 
-    meson compile -C build send-virtual-key-presses login-form-widget-preview
+    meson compile -C build send-virtual-key-presses login-form-widget-preview network-connection-chooser-widget-preview
     development-tools/take-documentation-screenshots.sh build

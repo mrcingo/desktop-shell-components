@@ -80,7 +80,9 @@ Each block has a group named after it (*attention*, *notifications*, *network*, 
 	*mark-notifications-read*, *toggle-do-not-disturb*,
 	*focus-urgent-window*), a command run without a shell, or nothing
 
-An empty format hides the block in that state.
+An empty format hides the block in that state. By default a left click on
+the network block opens *desktop-shell-network-connection-chooser*(1) and a
+right click opens *nm-connection-editor*.
 
 Also *[notifications] width*, *new-notification-emphasis-seconds* and
 *show-when-empty*, *[disk] path*, *[temperature] sensor* (a hwmon driver name),
@@ -89,4 +91,5 @@ strftime-style, see *g_date_time_format*(3).
 
 # SEE ALSO
 
-*sway-bar*(5), *swaybar-protocol*(7), *desktop-shell-workspace-window-bar*(1)
+*sway-bar*(5), *swaybar-protocol*(7), *desktop-shell-workspace-window-bar*(1),
+*desktop-shell-network-connection-chooser*(1)
