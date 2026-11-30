@@ -24,9 +24,7 @@ struct saved_display_arrangements {
 };
 
 char *
-saved_display_arrangements_default_path(
-    void
-)
+saved_display_arrangements_default_path(void)
 {
     return g_build_filename(g_get_user_state_dir(), "desktop-shell-components", "saved-display-arrangements.ini", NULL);
 }
