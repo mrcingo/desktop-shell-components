@@ -31,6 +31,38 @@ current_outputs(
     return compositor_output_follower_get_outputs(editor->follower);
 }
 
+static bool
+save_remembered_arrangement(
+    const struct display_arrangement_editor *editor,
+    const struct compositor_output_list     *arrangement,
+    GError                                 **error
+)
+{
+    struct saved_display_arrangements *arrangements = saved_display_arrangements_load(editor->options->saved_arrangements_path);
+
+    saved_display_arrangements_remember(arrangements, arrangement);
+
+    bool is_saved = saved_display_arrangements_save(arrangements, error);
+
+    saved_display_arrangements_destroy(arrangements);
+
+    return is_saved;
+}
+
+/* Kept like Windows keeps it, so a reload or replugging puts the monitors back here. */
+static void
+remember_arrangement(
+    const struct display_arrangement_editor *editor,
+    const struct compositor_output_list     *arrangement
+)
+{
+    g_autoptr(GError) error = NULL;
+
+    if (!save_remembered_arrangement(editor, arrangement, &error)) {
+        display_arrangement_editor_window_show_problem(editor->window, error->message);
+    }
+}
+
 static void
 move_outputs_to(
     struct display_arrangement_editor   *editor,
@@ -38,6 +70,8 @@ move_outputs_to(
 )
 {
     g_autofree char *commands = compositor_output_position_commands_build(arrangement, current_outputs(editor));
+
+    remember_arrangement(editor, arrangement);
 
     if (commands != NULL) {
         compositor_output_follower_run_commands(editor->follower, commands);

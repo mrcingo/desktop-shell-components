@@ -16,13 +16,27 @@ struct display_arrangement_keeper {
 };
 
 static struct compositor_output_list *
+build_layout_from(
+    const struct display_arrangement_keeper *keeper,
+    const struct saved_display_arrangements *arrangements,
+    const struct compositor_output_list     *outputs
+)
+{
+    if (keeper->settings->restores_unlocked_arrangements) {
+        return saved_display_arrangements_build_remembered_layout(arrangements, outputs);
+    }
+
+    return saved_display_arrangements_build_locked_layout(arrangements, outputs);
+}
+
+static struct compositor_output_list *
 build_locked_layout(
     const struct display_arrangement_keeper *keeper,
     const struct compositor_output_list     *outputs
 )
 {
     struct saved_display_arrangements *arrangements = saved_display_arrangements_load(keeper->options->saved_arrangements_path);
-    struct compositor_output_list     *layout       = saved_display_arrangements_build_locked_layout(arrangements, outputs);
+    struct compositor_output_list     *layout       = build_layout_from(keeper, arrangements, outputs);
 
     saved_display_arrangements_destroy(arrangements);
 

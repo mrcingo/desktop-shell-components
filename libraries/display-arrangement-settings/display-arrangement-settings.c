@@ -4,10 +4,11 @@
 #include "program-configuration-file.h"
 
 static const struct program_configuration_key known_keys[] = {
-    {"keeper",     "restore-locked-arrangements"},
-    {"editor",     "snap-distance"              },
-    {"appearance", "follow-sway-bar"            },
-    {NULL,         NULL                         },
+    {"keeper",     "restore-locked-arrangements"  },
+    {"keeper",     "restore-unlocked-arrangements"},
+    {"editor",     "snap-distance"                },
+    {"appearance", "follow-sway-bar"              },
+    {NULL,         NULL                           },
 };
 
 static void
@@ -20,6 +21,12 @@ read_settings(
         configuration,
         "keeper",
         "restore-locked-arrangements",
+        true
+    );
+    settings->restores_unlocked_arrangements = program_configuration_file_read_boolean(
+        configuration,
+        "keeper",
+        "restore-unlocked-arrangements",
         true
     );
     settings->snap_distance    = program_configuration_file_read_integer(configuration, "editor", "snap-distance", 16, 0, 200);
