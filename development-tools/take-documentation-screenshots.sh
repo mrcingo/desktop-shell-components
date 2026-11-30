@@ -81,3 +81,4 @@ open_documentation_windows
 take_desktop_screenshots
 take_login_screenshots
 take_network_chooser_screenshot
+"$tools_directory/preview-window-tab-bar-in-headless-compositor.sh" "$build_directory" "$images_directory/workspace-window-bar-tabs.png" 640

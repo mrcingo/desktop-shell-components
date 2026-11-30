@@ -1,0 +1,51 @@
+#ifndef WINDOW_TAB_STRIP_GROUPING_H
+#define WINDOW_TAB_STRIP_GROUPING_H
+
+#include <stdbool.h>
+
+#include <glib.h>
+
+#include "compositor-window-tree.h"
+#include "snapped-window-groups.h"
+
+/*
+ * Windows sorted into tabs as a browser shows them: per workspace, the
+ * windows that share the screen form one group of tabs, and every other
+ * window is a tab of its own. Tiled windows of a workspace share its screen;
+ * floating windows share it when each is snapped to a half or a quarter.
+ */
+
+enum window_tab_arrangement {
+    WINDOW_TAB_ARRANGEMENT_TILED_TOGETHER,   // two or more tiled windows of one workspace
+    WINDOW_TAB_ARRANGEMENT_SNAPPED_TOGETHER, // floating windows snapped side by side
+    WINDOW_TAB_ARRANGEMENT_TILED_ALONE,      // the only tiled window of its workspace
+    WINDOW_TAB_ARRANGEMENT_FLOATING_ALONE,   // a floating window not snapped beside another
+};
+
+struct window_tab_group {
+    enum window_tab_arrangement        arrangement;
+    const struct snapped_window_group *snapped_group; // NULL unless SNAPPED_TOGETHER
+    GPtrArray                         *windows;       // const struct compositor_window *, borrowed, in tree order
+};
+
+struct window_tab_workspace {
+    const char *workspace_name; // borrowed from the tree
+    bool        is_shown;       // the visible workspace of a monitor
+    GPtrArray  *groups;         // struct window_tab_group
+};
+
+struct window_tab_strip;
+
+/*
+ * The windows of output's visible workspace, or of every workspace when
+ * output is NULL. The strip borrows from tree, which must outlive it.
+ */
+struct window_tab_strip *
+window_tab_strip_grouping_arrange(const struct compositor_window_tree *tree, const struct compositor_output *output);
+
+void window_tab_strip_grouping_destroy(struct window_tab_strip *strip);
+
+/* struct window_tab_workspace, in tree order. Owned by the strip. */
+GPtrArray *window_tab_strip_grouping_get_workspaces(struct window_tab_strip *strip);
+
+#endif

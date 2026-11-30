@@ -4,6 +4,8 @@
 #include "workspace-window-bar-settings.h"
 
 static const char *const position_choices[]     = {"bottom", "top", NULL};
+static const char *const window_list_choices[]  = {"workspace", "all", NULL};
+static const char *const style_choices[]        = {"buttons", "tabs", NULL};
 static const char *const click_action_choices[] = {"focus", "close", "nothing", "menu", NULL};
 
 static const struct {
@@ -23,6 +25,9 @@ static const struct program_configuration_key known_keys[] = {
     {"bar",        "left-click"     },
     {"bar",        "middle-click"   },
     {"bar",        "right-click"    },
+    {"bar",        "windows"        },
+    {"bar",        "style"          },
+    {"bar",        "close-buttons"  },
     {"appearance", "follow-sway-bar"},
     {NULL,         NULL             },
 };
@@ -65,6 +70,23 @@ read_click_actions(
 }
 
 static void
+read_window_list_settings(
+    struct workspace_window_bar_settings *settings,
+    struct program_configuration_file    *configuration
+)
+{
+    settings->lists_every_workspace = program_configuration_file_read_choice(
+                                          configuration,
+                                          "bar",
+                                          "windows",
+                                          window_list_choices,
+                                          0
+                                      ) == 1;
+    settings->shows_tabs = program_configuration_file_read_choice(configuration, "bar", "style", style_choices, 0) == 1;
+    settings->shows_close_buttons = program_configuration_file_read_boolean(configuration, "bar", "close-buttons", true);
+}
+
+static void
 read_settings(
     struct workspace_window_bar_settings *settings,
     struct program_configuration_file    *configuration
@@ -77,6 +99,7 @@ read_settings(
     settings->follows_sway_bar = program_configuration_file_read_boolean(configuration, "appearance", "follow-sway-bar", true);
 
     read_click_actions(settings, configuration);
+    read_window_list_settings(settings, configuration);
 }
 
 struct workspace_window_bar_settings *

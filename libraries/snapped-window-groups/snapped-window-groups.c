@@ -38,12 +38,12 @@ snapped_window_groups_new(void)
 
 static struct snapped_window_group *
 create_group(
-    const struct compositor_output *output
+    const struct compositor_rectangle *workspace_area
 )
 {
     struct snapped_window_group *group = g_new0(struct snapped_window_group, 1);
 
-    group->workspace_area = output->workspace_area;
+    group->workspace_area = *workspace_area;
     group->members        = g_array_new(FALSE, FALSE, sizeof(struct snapped_window_group_member));
 
     return group;
@@ -219,16 +219,17 @@ compare_reading_order(
 
 static struct snapped_window_group *
 collect_group(
-    const struct compositor_output *output,
-    window_selector                 is_member
+    const GPtrArray                   *windows,
+    const struct compositor_rectangle *workspace_area,
+    window_selector                    is_member
 )
 {
-    struct snapped_window_group *group = create_group(output);
+    struct snapped_window_group *group = create_group(workspace_area);
 
-    for (guint i = 0; i < output->windows_on_visible_workspace->len; i++) {
-        const struct compositor_window *window = g_ptr_array_index(output->windows_on_visible_workspace, i);
+    for (guint i = 0; i < windows->len; i++) {
+        const struct compositor_window *window = g_ptr_array_index(windows, i);
 
-        if (is_member(window, &output->workspace_area)) {
+        if (is_member(window, workspace_area)) {
             add_member(group, window);
         }
     }
@@ -259,8 +260,20 @@ find_groups_on_output(
     GPtrArray                      *groups
 )
 {
-    keep_if_shared(groups, collect_group(output, select_shown_tiled_window));
-    keep_if_shared(groups, collect_group(output, is_snapped_floating_window));
+    const GPtrArray *windows = output->windows_on_visible_workspace;
+
+    keep_if_shared(groups, collect_group(windows, &output->workspace_area, select_shown_tiled_window));
+    keep_if_shared(groups, collect_group(windows, &output->workspace_area, is_snapped_floating_window));
+}
+
+void
+snapped_window_groups_find_floating_on_workspace(
+    const GPtrArray                   *windows,
+    const struct compositor_rectangle *workspace_area,
+    GPtrArray                         *groups
+)
+{
+    keep_if_shared(groups, collect_group(windows, workspace_area, is_snapped_floating_window));
 }
 
 GPtrArray *

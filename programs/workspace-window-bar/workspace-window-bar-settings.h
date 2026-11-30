@@ -25,6 +25,9 @@ struct workspace_window_bar_settings {
     int   height;       // 0 matches sway's top bar
     char *label_format; // see window-label-format.h
     bool  follows_sway_bar;
+    bool  lists_every_workspace; // otherwise only the workspace shown on the bar's monitor
+    bool  shows_tabs;            // browser-like tabs, grouped by shared screen; otherwise buttons
+    bool  shows_close_buttons;   // on each tab
 
     enum workspace_window_bar_click_action click_actions[WORKSPACE_WINDOW_BAR_MOUSE_BUTTON_COUNT];
 };
