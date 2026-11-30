@@ -10,6 +10,11 @@ Each library does one job. A library only uses the ones above it.
 | `compositor-ipc-client`           | Send IPC requests and receive replies and events                 |
 | `redundant-layout-wrapper-finder` | Containers whose only child is another container, such as T[foot thunar] |
 | `compositor-window-tree`          | Outputs, visible windows and focus order from sway's layout tree |
+| `compositor-output-list`          | The monitors that are on: names, places, sizes, make and model   |
+| `compositor-output-position-commands` | The commands that move monitors                              |
+| `compositor-output-follower`      | Keep the monitor list current as monitors change                 |
+| `display-arrangement-geometry`    | Snap a dragged monitor beside the others; side by side           |
+| `saved-display-arrangements`      | Locked monitor arrangements, per set of monitors                 |
 | `window-focus-history`            | Windows ordered by when they last had focus                      |
 | `window-label-format`             | Labels such as `{name} {pid}` for windows                        |
 | `text-ellipsis-truncation`        | Shorten text to a number of characters, ending in `...`          |
@@ -21,6 +26,7 @@ Each library does one job. A library only uses the ones above it.
 | `window-snap-placement`           | Where a dragged window lands, and the command that puts it there |
 | `window-snap-keyboard-steps`      | Windows-like snapping with the arrow keys, step by step          |
 | `floating-window-arrangement`     | Fit new windows, cascade them, bring back windows off screen     |
+| `snapped-window-groups`           | Windows sharing a screen side by side, for one Alt+Tab entry     |
 | `notification-request`            | Check and clean a notification another program sent             |
 | `notification-store`              | Recent notifications: IDs, replacement, unread                   |
 | `notification-sound-player`       | Play a notification sound without blocking, at most so often     |
@@ -60,6 +66,8 @@ Each library does one job. A library only uses the ones above it.
 | `login-form-widget`               | The login form: username, password, session, questions           |
 | `program-command-line`            | The `--style` option every program accepts                       |
 | `program-configuration-file`      | Read optional INI settings, warning about mistakes               |
+| `display-arrangement-settings`    | Settings of the display arrangement editor and keeper            |
+| `display-arrangement-canvas`      | Monitors as boxes to drag into place                             |
 | `notification-rules`              | Per-application notification settings and sound decisions       |
 | `software-rendering-preference`   | Use GTK's lighter renderer for small interfaces                  |
 | `single-instance-lock`            | Let only one copy of a program run per display                   |

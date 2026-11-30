@@ -1,0 +1,57 @@
+/*
+ * The display arrangement editor: monitors as boxes on a canvas. Colors
+ * come from the shared theme variables.
+ */
+
+window.display-arrangement-editor {
+    background-color: var(--theme-background-color);
+}
+
+.display-arrangement-editor-content {
+    padding: 12px;
+}
+
+.display-arrangement-canvas {
+    border:           1px solid var(--theme-border-color);
+    background-color: alpha(var(--theme-text-color), 0.04);
+}
+
+.display-arrangement-screen {
+    padding:          6px;
+    border:           2px solid var(--theme-border-color);
+    background-color: var(--theme-background-color);
+}
+
+.display-arrangement-canvas:not(.locked) .display-arrangement-screen:hover,
+.display-arrangement-screen.dragged {
+    border-color: var(--theme-accent-color);
+}
+
+.display-arrangement-screen.dragged {
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+.display-arrangement-screen-name {
+    font-weight: bold;
+}
+
+.display-arrangement-screen-details {
+    font-size: smaller;
+    opacity:   0.8;
+}
+
+.display-arrangement-editor-hint.error {
+    color: var(--theme-urgent-color);
+}
+
+.display-arrangement-editor button {
+    padding:          4px 12px;
+    border:           1px solid var(--theme-border-color);
+    background-color: var(--theme-background-color);
+}
+
+.display-arrangement-editor button:hover {
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}

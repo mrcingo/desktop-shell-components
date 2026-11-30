@@ -15,6 +15,7 @@ struct window_switcher_settings {
     int   maximum_preview_width;
     char *label_format; // see window-label-format.h
     bool  follows_sway_bar;
+    bool  groups_snapped_windows; // windows snapped side by side share one entry
 };
 
 /* override_path is the --config file, or NULL. */

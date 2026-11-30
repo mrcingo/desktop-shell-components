@@ -466,6 +466,39 @@ render_attention(
     return render_attention_count(context, content, context->inputs->attention_count);
 }
 
+/* ---- displays: monitors switched on; the default hides the block with one */
+
+static bool
+render_display_count(
+    const struct render_context *context,
+    struct block_content        *content,
+    int                          count
+)
+{
+    struct owned_placeholders placeholders = {0};
+
+    add_owned(&placeholders, "count", g_strdup_printf("%d", count));
+
+    if (count == 1) {
+        return show_expanded(context, content, "format-single", &placeholders, BLOCK_SEVERITY_NORMAL);
+    }
+
+    return show_expanded(context, content, "format", &placeholders, BLOCK_SEVERITY_NORMAL);
+}
+
+static bool
+render_displays(
+    const struct render_context *context,
+    struct block_content        *content
+)
+{
+    if (context->inputs->display_count < 0) {
+        return false;
+    }
+
+    return render_display_count(context, content, context->inputs->display_count);
+}
+
 /* ---- network */
 
 static const char *
@@ -1024,6 +1057,7 @@ static bool (*const renderers[SYSTEM_STATUS_LINE_BLOCK_KIND_COUNT])(
     render_brightness,
     render_power_profile,
     render_battery,
+    render_displays,
     render_keyboard_layout,
     render_clock,
 };

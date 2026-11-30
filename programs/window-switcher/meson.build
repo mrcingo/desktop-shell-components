@@ -23,6 +23,7 @@ executable(
         shared_style_sheets_dependency,
         single_instance_lock_dependency,
         toplevel_window_capture_dependency,
+        snapped_window_groups_dependency,
         window_label_format_dependency,
         meson.get_compiler('c').find_library('m'),
     ],

@@ -15,12 +15,17 @@ enum {
     CARD_SURROUNDING_WIDTH = 2 * 24 + 2 * 2,
 
     ENTRY_SPACING = 12,
+
+    /* Pixels between the previews of windows snapped side by side. */
+    GROUPED_PREVIEW_GAP = 2,
 };
 
 struct shown_entry {
     int64_t    container_id;
     GtkWidget *entry_widget;
-    GtkWidget *preview_picture;
+    GtkWidget *preview_area;     // a fixed layout holding one picture per window
+    GArray    *window_ids;       // int64_t, one per picture
+    GPtrArray *preview_pictures; // GtkWidget, owned by preview_area
 };
 
 struct window_switcher_overlay {
@@ -299,8 +304,90 @@ fill_entry_widget(
 )
 {
     gtk_widget_add_css_class(shown->entry_widget, "window-switcher-entry");
-    gtk_box_append(GTK_BOX(shown->entry_widget), shown->preview_picture);
+    gtk_box_append(GTK_BOX(shown->entry_widget), shown->preview_area);
     gtk_box_append(GTK_BOX(shown->entry_widget), create_entry_name_label(label_text, label_width));
+}
+
+static void
+destroy_shown_entry(
+    void *data
+)
+{
+    struct shown_entry *shown = data;
+
+    g_array_unref(shown->window_ids);
+    g_ptr_array_unref(shown->preview_pictures);
+    g_free(shown);
+}
+
+/* Windows of a group are drawn apart, so their previews read as separate windows. */
+static int
+gap_for(
+    const struct window_switcher_entry *entry
+)
+{
+    return entry->windows->len > 1 ? GROUPED_PREVIEW_GAP : 0;
+}
+
+struct preview_size {
+    int width;
+    int height;
+};
+
+/* The window's share of the entry's preview, in pixels, less the gap around it. */
+static GtkWidget *
+create_window_preview(
+    const struct window_switcher_entry_window *window,
+    struct preview_size                        size,
+    int                                        gap
+)
+{
+    int width  = MAX(1, (int)lround(window->width * size.width) - gap);
+    int height = MAX(1, (int)lround(window->height * size.height) - gap);
+
+    return create_preview_picture(width, height);
+}
+
+static void
+add_window_preview(
+    struct shown_entry                        *shown,
+    const struct window_switcher_entry_window *window,
+    struct preview_size                        size,
+    int                                        gap
+)
+{
+    GtkWidget *picture = create_window_preview(window, size, gap);
+    double     x       = window->left * size.width + gap / 2.0;
+    double     y       = window->top * size.height + gap / 2.0;
+
+    gtk_fixed_put(GTK_FIXED(shown->preview_area), picture, x, y);
+    g_array_append_val(shown->window_ids, window->container_id);
+    g_ptr_array_add(shown->preview_pictures, picture);
+}
+
+static void
+add_window_previews(
+    struct shown_entry                 *shown,
+    const struct window_switcher_entry *entry,
+    struct preview_size                 size
+)
+{
+    for (guint i = 0; i < entry->windows->len; i++) {
+        add_window_preview(shown, &g_array_index(entry->windows, struct window_switcher_entry_window, i), size, gap_for(entry));
+    }
+}
+
+static GtkWidget *
+create_preview_area(
+    int preview_width,
+    int preview_height
+)
+{
+    GtkWidget *preview_area = gtk_fixed_new();
+
+    gtk_widget_set_size_request(preview_area, preview_width, preview_height);
+
+    return preview_area;
 }
 
 static struct shown_entry *
@@ -312,10 +399,15 @@ create_shown_entry(
 {
     struct shown_entry *shown = g_new0(struct shown_entry, 1);
 
-    shown->container_id    = entry->container_id;
-    shown->entry_widget    = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    shown->preview_picture = create_preview_picture(preview_width, preview_height);
+    *shown = (struct shown_entry){
+        .container_id     = entry->container_id,
+        .entry_widget     = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0),
+        .preview_area     = create_preview_area(preview_width, preview_height),
+        .window_ids       = g_array_new(FALSE, FALSE, sizeof(int64_t)),
+        .preview_pictures = g_ptr_array_new(),
+    };
 
+    add_window_previews(shown, entry, (struct preview_size){preview_width, preview_height});
     fill_entry_widget(shown, entry->label, preview_width);
 
     return shown;
@@ -331,7 +423,7 @@ add_entry(
 {
     struct shown_entry *shown = create_shown_entry(entry, preview_width, preview_height);
 
-    gtk_widget_set_visible(shown->preview_picture, overlay->shows_previews);
+    gtk_widget_set_visible(shown->preview_area, overlay->shows_previews);
     make_entry_clickable(overlay, shown->entry_widget, overlay->shown_entries->len);
     gtk_box_append(GTK_BOX(overlay->entry_row), shown->entry_widget);
     g_ptr_array_add(overlay->shown_entries, shown);
@@ -450,6 +542,20 @@ window_switcher_overlay_is_visible(
     return overlay->is_visible;
 }
 
+static void
+show_preview_in_entry(
+    struct shown_entry *shown,
+    int64_t             container_id,
+    GdkTexture         *preview
+)
+{
+    for (guint i = 0; i < shown->window_ids->len; i++) {
+        if (g_array_index(shown->window_ids, int64_t, i) == container_id) {
+            gtk_picture_set_paintable(GTK_PICTURE(g_ptr_array_index(shown->preview_pictures, i)), GDK_PAINTABLE(preview));
+        }
+    }
+}
+
 void
 window_switcher_overlay_set_preview(
     struct window_switcher_overlay *overlay,
@@ -458,11 +564,7 @@ window_switcher_overlay_set_preview(
 )
 {
     for (guint i = 0; i < overlay->shown_entries->len; i++) {
-        struct shown_entry *shown = g_ptr_array_index(overlay->shown_entries, i);
-
-        if (shown->container_id == container_id) {
-            gtk_picture_set_paintable(GTK_PICTURE(shown->preview_picture), GDK_PAINTABLE(preview));
-        }
+        show_preview_in_entry(g_ptr_array_index(overlay->shown_entries, i), container_id, preview);
     }
 }
 
@@ -526,7 +628,7 @@ allocate_overlay(
         .handler               = handler,
         .user_data             = user_data,
         .window                = create_overlay_window(application),
-        .shown_entries         = g_ptr_array_new_with_free_func(g_free),
+        .shown_entries         = g_ptr_array_new_with_free_func(destroy_shown_entry),
         .shows_previews        = true,
         .maximum_preview_width = DEFAULT_MAXIMUM_PREVIEW_WIDTH,
     };

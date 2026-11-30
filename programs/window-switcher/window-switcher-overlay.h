@@ -13,14 +13,25 @@
  * and Escape closes the overlay without choosing.
  */
 
-struct window_switcher_entry {
+/* One window of an entry and where its preview goes, as shares of the entry's preview from 0 to 1. */
+struct window_switcher_entry_window {
     int64_t container_id;
+    double  left;
+    double  top;
+    double  width;
+    double  height;
+};
 
-    char *label; // "name pid"
+/* One window, or windows snapped side by side, which are chosen together. */
+struct window_switcher_entry {
+    int64_t container_id; // the window chosen; for a group the one focused last
+
+    char   *label;   // "name pid", or "name pid + name pid" for a group
+    GArray *windows; // struct window_switcher_entry_window; a lone window fills 0, 0, 1, 1
 };
 
 struct window_switcher_overlay_handler {
-    /* The overlay has already closed when these are called. */
+    /* The overlay has already closed when these are called. container_id is the entry's. */
     void (*handle_window_chosen)(void *user_data, int64_t container_id);
     void (*handle_overlay_closed)(void *user_data);
 };

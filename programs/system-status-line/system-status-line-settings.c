@@ -107,6 +107,13 @@ static const struct format_default battery_formats[] = {
     {NULL,                 NULL                       },
 };
 
+/* One monitor needs no arranging, so the block hides then. */
+static const struct format_default display_formats[] = {
+    {"format",        "SCREENS {count}"},
+    {"format-single", ""               },
+    {NULL,            NULL             },
+};
+
 static const struct format_default keyboard_layout_formats[] = {
     {"format", "{layout}"},
     {NULL,     NULL      },
@@ -137,6 +144,7 @@ static const struct block_description block_descriptions[SYSTEM_STATUS_LINE_BLOC
     {"brightness",      brightness_formats,      {"", "", "", "brightness-up", "brightness-down"},                                      -1, -1, 2 },
     {"power-profile",   power_profile_formats,   {"next-power-profile", "", "", "", ""},                                                -1, -1, 0 },
     {"battery",         battery_formats,         {"", "", "", "", ""},                                                                  20, 10, 0 },
+    {"displays",        display_formats,         {"desktop-shell-display-arrangement-editor", "", "", "", ""},                          -1, -1, 0 },
     {"keyboard-layout", keyboard_layout_formats, {"", "", "", "", ""},                                                                  -1, -1, 0 },
     {"clock",           clock_formats,           {"toggle-format", "", "", "", ""},                                                     -1, -1, 0 },
 };
@@ -146,7 +154,7 @@ static const char *const mouse_action_keys[SYSTEM_STATUS_LINE_MOUSE_SLOT_COUNT] 
 
 static const char
     default_block_order[] = "attention network traffic bluetooth processor temperature memory disk volume brightness "
-                            "power-profile battery keyboard-layout clock notifications";
+                            "power-profile battery displays keyboard-layout clock notifications";
 
 enum {
     LARGEST_THRESHOLD        = 1000,

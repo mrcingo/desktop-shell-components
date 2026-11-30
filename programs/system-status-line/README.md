@@ -2,10 +2,10 @@
 
 The right side of the sway bar: windows asking for attention, network and
 internet, traffic, Bluetooth, processor, temperature, memory, disk, volume,
-brightness, power profile, battery, keyboard layout, clock and, last, the
-latest notification.
+brightness, power profile, battery, monitors, keyboard layout, clock and,
+last, the latest notification.
 
-    WIFI Home 72%  RX 1.2K TX 30K  BT on  CPU 3%  TEMP 47C  MEM 4.4G/31G  DISK 463G  VOL 75%  BRI 100%  PWR balanced  BAT 37% 2h 15m  es  Wed 25 Nov 01:20  Mail: Hello (+1)
+    WIFI Home 72%  RX 1.2K TX 30K  BT on  CPU 3%  TEMP 47C  MEM 4.4G/31G  DISK 463G  VOL 75%  BRI 100%  PWR balanced  BAT 37% 2h 15m  SCREENS 2  es  Wed 25 Nov 01:20  Mail: Hello (+1)
 
 Notifications from desktop-shell-notification-daemon appear only here: a
 new one gets the accent background for a few seconds, then stays in the
@@ -15,9 +15,11 @@ turns do-not-disturb on or off. With nothing unread a quiet "0" keeps the
 block's place.
 
 Click and scroll on other blocks: left click on "ATTN" focuses the window
-asking for attention; left click mutes the volume, switches the power
-profile or Bluetooth and the clock's format; scrolling changes volume and
-brightness; right click on the volume opens pavucontrol.
+asking for attention; left click on "SCREENS" (shown with two or more
+monitors) opens the display arrangement editor; left click mutes the
+volume, switches the power profile or Bluetooth and the clock's format;
+scrolling changes volume and brightness; right click on the volume opens
+pavucontrol.
 
 ## Use
 
@@ -50,6 +52,6 @@ status bars such as waybar and i3status-rust.
 ## Resources
 
 Notifications, attention, network, Bluetooth, power profile, battery,
-volume and keyboard layout are reported by their sources as they change. Processor, temperature, memory,
+monitors, volume and keyboard layout are reported by their sources as they change. Processor, temperature, memory,
 disk, traffic and brightness are read on a timer. A line is only written
 when it differs from the last one.
