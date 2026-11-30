@@ -6,6 +6,7 @@ install_data(
     'window-context-menu.css',
     'window-snap.css',
     'display-arrangement-editor.css',
+    'network-connection-chooser.css',
     install_dir: shared_data_directory,
 )
 
@@ -21,6 +22,7 @@ install_data(
     'default-settings/window-title-format.ini',
     'default-settings/workspace-window-bar.ini',
     'default-settings/display-arrangement.ini',
+    'default-settings/network-connection-chooser.ini',
     install_dir: get_option('sysconfdir') / 'xdg' / meson.project_name(),
 )
 

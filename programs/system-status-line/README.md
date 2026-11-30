@@ -16,10 +16,11 @@ block's place.
 
 Click and scroll on other blocks: left click on "ATTN" focuses the window
 asking for attention; left click on "SCREENS" (shown with two or more
-monitors) opens the display arrangement editor; left click mutes the
-volume, switches the power profile or Bluetooth and the clock's format;
-scrolling changes volume and brightness; right click on the volume opens
-pavucontrol.
+monitors) opens the display arrangement editor; left click on the network
+opens the [network chooser](../network-connection-chooser) (right click
+opens nm-connection-editor); left click mutes the volume, switches the
+power profile or Bluetooth and the clock's format; scrolling changes volume
+and brightness; right click on the volume opens pavucontrol.
 
 ## Use
 
