@@ -5,6 +5,10 @@
 Hold Alt and press Tab to move through your windows, then release Alt.
 Escape cancels.
 
+Windows snapped side by side (halves, quarters, or tiled next to each
+other) share one entry, as on Windows; choosing it brings them all to the
+front.
+
 ## Settings
 
 Optional. In `~/.config/desktop-shell-components/window-switcher.ini`:
@@ -19,6 +23,7 @@ Optional. In `~/.config/desktop-shell-components/window-switcher.ini`:
 | `previews`                    | `true`, `false`                             | `true`         |
 | `preview-width`               | 64 to 640 pixels                            | `240`          |
 | `label`                       | text with `{name}` `{pid}` `{title}` `{workspace}` | `{name} {pid}` |
+| `group-snapped-windows`       | `true`, `false`                             | `true`         |
 | `follow-sway-bar` in `[appearance]` | `true`, `false` (use the GTK theme)   | `true`         |
 
 Apply with `swaymsg reload`.

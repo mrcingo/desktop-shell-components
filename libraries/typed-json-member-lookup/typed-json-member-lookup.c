@@ -162,3 +162,19 @@ typed_json_root_object(
 
     return json_node_get_object(root_node);
 }
+
+JsonArray *
+typed_json_root_array(
+    JsonNode *root_node
+)
+{
+    if (root_node == NULL) {
+        return NULL;
+    }
+
+    if (!JSON_NODE_HOLDS_ARRAY(root_node)) {
+        return NULL;
+    }
+
+    return json_node_get_array(root_node);
+}

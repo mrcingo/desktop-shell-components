@@ -5,6 +5,7 @@ install_data(
     'window-switcher.css',
     'window-context-menu.css',
     'window-snap.css',
+    'display-arrangement-editor.css',
     install_dir: shared_data_directory,
 )
 
@@ -19,6 +20,7 @@ install_data(
     'default-settings/tray-click-window-focus.ini',
     'default-settings/window-title-format.ini',
     'default-settings/workspace-window-bar.ini',
+    'default-settings/display-arrangement.ini',
     install_dir: get_option('sysconfdir') / 'xdg' / meson.project_name(),
 )
 

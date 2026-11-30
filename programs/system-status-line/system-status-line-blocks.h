@@ -18,6 +18,7 @@ struct system_status_line_inputs {
     const struct audio_volume_state        *volume;                      // NULL without volume control
     const struct notification_center_state *notifications;               // NULL when the block is not shown
     int                                     attention_count;             // windows asking for attention; -1 when unknown
+    int                                     display_count;               // monitors switched on; -1 when unknown
     bool                                    emphasizes_new_notification; // the first seconds after a notification arrived
     const char                             *keyboard_layout;             // NULL until known
     GDateTime                              *now;

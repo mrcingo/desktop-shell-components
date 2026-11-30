@@ -8,6 +8,7 @@
 #include "clock-boundary-timing.h"
 #include "compositor-attention-requests.h"
 #include "compositor-keyboard-layout-follower.h"
+#include "compositor-output-follower.h"
 #include "notification-center-status.h"
 #include "polled-system-readings.h"
 #include "status-bar-block-encoding.h"
@@ -35,6 +36,7 @@ struct system_status_line_application {
     struct compositor_keyboard_layout_follower *keyboard_follower; // NULL when the layout is not shown
     struct notification_center_status          *notifications;     // NULL when notifications are not shown
     struct compositor_attention_requests       *attention;         // NULL when attention is not shown
+    struct compositor_output_follower          *output_follower;   // NULL when the displays are not shown
 
     /* A new notification is emphasized for a few seconds by one one-shot timer. */
     guint             emphasis_source;
@@ -125,6 +127,25 @@ attention_count_of(
     return compositor_attention_requests_get_count(application->attention);
 }
 
+/* -1 until the compositor has listed its monitors. */
+static int
+display_count_of(
+    const struct system_status_line_application *application
+)
+{
+    if (application->output_follower == NULL) {
+        return -1;
+    }
+
+    const struct compositor_output_list *outputs = compositor_output_follower_get_outputs(application->output_follower);
+
+    if (outputs == NULL) {
+        return -1;
+    }
+
+    return (int)outputs->count;
+}
+
 static char *
 render_current_line(
     const struct system_status_line_application *application
@@ -139,6 +160,7 @@ render_current_line(
         .keyboard_layout              = keyboard_layout_of(application),
         .notifications                = notification_state_of(application),
         .attention_count              = attention_count_of(application),
+        .display_count                = display_count_of(application),
         .emphasizes_new_notification  = application->emphasizes_new_notification,
         .now                          = now,
         .clock_shows_alternate_format = application->clock_shows_alternate_format,
@@ -721,6 +743,27 @@ static const struct compositor_attention_requests_handler attention_handler = {
     .handle_count_changed = handle_attention_count_changed,
 };
 
+static void
+handle_outputs_changed(
+    void                                *user_data,
+    const struct compositor_output_list *outputs
+)
+{
+    write_status_line(user_data);
+}
+
+/* The last count stays shown; the bar ends with the compositor anyway. */
+static void
+handle_output_connection_lost(
+    void *user_data
+)
+{}
+
+static const struct compositor_output_follower_handler output_follower_handler = {
+    .handle_outputs_changed = handle_outputs_changed,
+    .handle_connection_lost = handle_output_connection_lost,
+};
+
 /* Which polled reading each block needs, in the order of enum polled_system_reading. */
 static const enum system_status_line_block_kind polled_reading_blocks[POLLED_SYSTEM_READING_KIND_COUNT] = {
     SYSTEM_STATUS_LINE_BLOCK_PROCESSOR,
@@ -867,17 +910,45 @@ start_attention(
     application->attention = compositor_attention_requests_connect(socket_path, &attention_handler, application, NULL);
 }
 
+/* Without the compositor's socket the displays block stays hidden. */
+static void
+start_output_follower(
+    struct system_status_line_application *application
+)
+{
+    const char *socket_path = application->options->compositor_socket_path;
+
+    if (socket_path == NULL) {
+        return;
+    }
+
+    if (!system_status_line_settings_shows(application->settings, SYSTEM_STATUS_LINE_BLOCK_DISPLAYS)) {
+        return;
+    }
+
+    application->output_follower = compositor_output_follower_connect(socket_path, &output_follower_handler, application, NULL);
+}
+
+static void
+start_compositor_sources(
+    struct system_status_line_application *application
+)
+{
+    start_attention(application);
+    start_keyboard_follower(application);
+    start_output_follower(application);
+}
+
 static void
 start_sources(
     struct system_status_line_application *application
 )
 {
     start_notifications(application);
-    start_attention(application);
+    start_compositor_sources(application);
     start_polled_readings(application);
     start_service_readings(application);
     start_volume_control(application);
-    start_keyboard_follower(application);
     schedule_clock(application);
 }
 
@@ -900,6 +971,15 @@ stop_attention_sources(
     compositor_attention_requests_destroy(application->attention);
 }
 
+static void
+stop_compositor_followers(
+    struct system_status_line_application *application
+)
+{
+    compositor_keyboard_layout_follower_destroy(application->keyboard_follower);
+    compositor_output_follower_destroy(application->output_follower);
+}
+
 /* Sources go first: their callbacks point at the application. */
 static void
 stop_everything(
@@ -908,7 +988,7 @@ stop_everything(
 {
     stop_input_and_timers(application);
     stop_attention_sources(application);
-    compositor_keyboard_layout_follower_destroy(application->keyboard_follower);
+    stop_compositor_followers(application);
     audio_volume_control_destroy(application->volume_control);
     system_service_readings_destroy(application->service_readings);
     polled_system_readings_destroy(application->polled_readings);

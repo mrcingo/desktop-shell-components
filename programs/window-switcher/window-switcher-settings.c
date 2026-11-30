@@ -7,13 +7,14 @@ static const char *const windows_choices[] = {"workspace", "all", NULL};
 static const char *const order_choices[]   = {"recent", "layout", NULL};
 
 static const struct program_configuration_key known_keys[] = {
-    {"switcher",   "windows"        },
-    {"switcher",   "order"          },
-    {"switcher",   "previews"       },
-    {"switcher",   "preview-width"  },
-    {"switcher",   "label"          },
-    {"appearance", "follow-sway-bar"},
-    {NULL,         NULL             },
+    {"switcher",   "windows"              },
+    {"switcher",   "order"                },
+    {"switcher",   "previews"             },
+    {"switcher",   "preview-width"        },
+    {"switcher",   "label"                },
+    {"switcher",   "group-snapped-windows"},
+    {"appearance", "follow-sway-bar"      },
+    {NULL,         NULL                   },
 };
 
 enum {
@@ -55,6 +56,20 @@ read_settings(
     settings->follows_sway_bar = program_configuration_file_read_boolean(configuration, "appearance", "follow-sway-bar", true);
 }
 
+static void
+read_grouping(
+    struct window_switcher_settings   *settings,
+    struct program_configuration_file *configuration
+)
+{
+    settings->groups_snapped_windows = program_configuration_file_read_boolean(
+        configuration,
+        "switcher",
+        "group-snapped-windows",
+        true
+    );
+}
+
 struct window_switcher_settings *
 window_switcher_settings_load(
     const char *override_path
@@ -65,6 +80,7 @@ window_switcher_settings_load(
 
     program_configuration_file_report_unknown_keys(configuration, known_keys);
     read_settings(settings, configuration);
+    read_grouping(settings, configuration);
     program_configuration_file_destroy(configuration);
 
     return settings;

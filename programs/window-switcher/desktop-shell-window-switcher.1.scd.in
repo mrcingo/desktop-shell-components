@@ -66,7 +66,8 @@ changes.
 	*order* = _recent_|_layout_++
 	*previews* = _true_|_false_++
 	*preview-width* = _64-640_++
-	*label* = text with *{name}* *{pid}* *{title}* *{workspace}*
+	*label* = text with *{name}* *{pid}* *{title}* *{workspace}*++
+	*group-snapped-windows* = _true_|_false_: windows snapped side by side share one entry
 
 *[appearance]*
 	*follow-sway-bar* = _true_|_false_

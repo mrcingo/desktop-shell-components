@@ -24,4 +24,7 @@ bool  typed_json_lookup_integer_element(JsonArray *array, guint element_index, i
 /* The document's root object, or NULL if the root is not an object. */
 JsonObject *typed_json_root_object(JsonNode *root_node);
 
+/* The document's root array, or NULL if the root is not an array. */
+JsonArray *typed_json_root_array(JsonNode *root_node);
+
 #endif

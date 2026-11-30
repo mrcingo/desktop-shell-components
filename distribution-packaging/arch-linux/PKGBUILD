@@ -16,6 +16,7 @@ pkgname=(
     desktop-shell-notification-daemon
     desktop-shell-tray-click-window-focus
     desktop-shell-window-snap
+    desktop-shell-display-arrangement
 )
 pkgver=1.6.0
 pkgrel=1
@@ -243,4 +244,21 @@ package_desktop-shell-window-snap() {
     _take_program desktop-shell-window-snap
     _take_files usr/share/desktop-shell-components/window-snap.css etc/sway/config.d/60-desktop-shell-window-snap.conf
     _take_files etc/xdg/desktop-shell-components/window-snap.ini
+}
+
+package_desktop-shell-display-arrangement() {
+    pkgdesc='Drag monitors into place and lock the arrangement, for sway'
+    depends=(desktop-shell-components-common glib2 glibc gtk4 json-glib sway)
+    backup=(
+        etc/sway/config.d/60-desktop-shell-display-arrangement-keeper.conf
+        etc/xdg/desktop-shell-components/display-arrangement.ini
+    )
+    install=desktop-shell-display-arrangement.install
+
+    _install_into_staging
+    _take_program desktop-shell-display-arrangement-editor
+    _take_program desktop-shell-display-arrangement-keeper
+    _take_files usr/share/desktop-shell-components/display-arrangement-editor.css
+    _take_files etc/sway/config.d/60-desktop-shell-display-arrangement-keeper.conf
+    _take_files etc/xdg/desktop-shell-components/display-arrangement.ini
 }

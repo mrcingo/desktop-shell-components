@@ -1,0 +1,41 @@
+desktop-shell-display-arrangement-keeper(1)
+
+# NAME
+
+desktop-shell-display-arrangement-keeper - put monitors back where they were locked
+
+# SYNOPSIS
+
+*desktop-shell-display-arrangement-keeper* [*-c* _FILE_]
+
+# DESCRIPTION
+
+Whenever monitors are plugged in or out, or sway reloads its
+configuration, the program looks up the arrangement locked for exactly the
+connected monitors in *desktop-shell-display-arrangement-editor*(1) and
+moves them there. Monitors are recognised by make, model and serial number,
+so the port they are plugged into does not matter. Monitors without a
+locked arrangement are left where sway puts them.
+
+The installed
+_@sysconfdir@/sway/config.d/60-desktop-shell-display-arrangement-keeper.conf_
+starts it with sway. Starting it again is harmless: a second copy exits at
+once.
+
+# OPTIONS
+
+*-c*, *--config* _FILE_
+	Read settings from _FILE_.
+
+# FILES
+
+_~/.config/desktop-shell-components/display-arrangement.ini_
+	Settings, copied from _@sysconfdir@/xdg/desktop-shell-components/_.
+	*restore-locked-arrangements = false* turns restoring off.
+
+_~/.local/state/desktop-shell-components/saved-display-arrangements.ini_
+	The locked arrangements, written by the editor.
+
+# SEE ALSO
+
+*desktop-shell-display-arrangement-editor*(1), *sway-output*(5)

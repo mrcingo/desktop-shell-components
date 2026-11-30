@@ -20,7 +20,8 @@ internet reachability (NetworkManager), traffic of the
 main connection, Bluetooth (BlueZ), processor use, processor temperature,
 memory, disk space, volume (PulseAudio protocol, as served by PipeWire),
 brightness, power profile (power-profiles-daemon), battery (UPower),
-keyboard layout (from the compositor through _$SWAYSOCK_), clock and the
+monitors switched on (from the compositor; hidden with one), keyboard
+layout (from the compositor through _$SWAYSOCK_), clock and the
 latest notification of *desktop-shell-notification-daemon*(1), on the
 session bus. A block whose source is missing is hidden.
 
@@ -68,7 +69,7 @@ restarts the status command and applies changes.
 
 Each block has a group named after it (*attention*, *notifications*, *network*, *traffic*, *bluetooth*,
 *processor*, *temperature*, *memory*, *disk*, *volume*, *brightness*,
-*power-profile*, *battery*, *keyboard-layout*, *clock*) with:
+*power-profile*, *battery*, *displays*, *keyboard-layout*, *clock*) with:
 
 	*format*, *format-*_STATE_ = text with *{placeholders}* and Pango markup++
 	*warning*, *urgent* = thresholds; _-1_ turns one off++
