@@ -19,7 +19,7 @@ pkgname=(
     desktop-shell-display-arrangement
     desktop-shell-network-connection-chooser
 )
-pkgver=1.9.2
+pkgver=1.10.0
 pkgrel=1
 pkgdesc='Login screen, bars, window menu, notifications and Alt+Tab switcher for sway'
 arch=(x86_64)

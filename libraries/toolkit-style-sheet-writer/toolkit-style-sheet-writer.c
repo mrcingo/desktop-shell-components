@@ -130,25 +130,32 @@ add_plain_colors(
     }
 }
 
-static void
-add_font_values(
-    struct template_values     *values,
-    const struct theme_palette *palette
+/* The font lines of the rule for every widget; empty when programs keep their own fonts. */
+static char *
+font_declarations(
+    const struct theme_palette          *palette,
+    enum toolkit_style_sheet_font_choice font_choice
 )
 {
-    add_value(values, "font_family", toolkit_style_sheet_safe_font_family(palette->font_family));
-    add_value(values, "font_size", g_strdup_printf("%dpt", palette->font_size));
+    if (font_choice == TOOLKIT_STYLE_SHEET_KEEPS_APPLICATION_FONTS) {
+        return g_strdup("");
+    }
+
+    g_autofree char *safe_family = toolkit_style_sheet_safe_font_family(palette->font_family);
+
+    return g_strdup_printf("    font-family: \"%s\";\n    font-size: %dpt;\n", safe_family, palette->font_size);
 }
 
 static void
 collect_template_values(
-    struct template_values     *values,
-    const struct theme_palette *palette
+    struct template_values              *values,
+    const struct theme_palette          *palette,
+    enum toolkit_style_sheet_font_choice font_choice
 )
 {
     add_plain_colors(values, palette);
     add_shades(values, palette);
-    add_font_values(values, palette);
+    add_value(values, "font_declarations", font_declarations(palette, font_choice));
 }
 
 static void
@@ -249,13 +256,14 @@ toolkit_style_sheet_safe_font_family(
 
 static char *
 write_from_template(
-    const char                 *template_text,
-    const struct theme_palette *palette
+    const char                          *template_text,
+    const struct theme_palette          *palette,
+    enum toolkit_style_sheet_font_choice font_choice
 )
 {
     struct template_values values = {0};
 
-    collect_template_values(&values, palette);
+    collect_template_values(&values, palette, font_choice);
 
     char *style_sheet = expand_template(template_text, &values);
 
@@ -287,10 +295,9 @@ static const char version_3_template[] =
     "@define-color content_view_bg $view;\n"
     "@define-color text_view_bg $view;\n"
     "\n"
-    "/* Flat, square and in one font, like sway's own bar. */\n"
+    "/* Flat and square, like sway's own bar. */\n"
     "* {\n"
-    "    font-family: \"$font_family\";\n"
-    "    font-size: $font_size;\n"
+    "$font_declarations"
     "    background-image: none;\n"
     "    box-shadow: none;\n"
     "    text-shadow: none;\n"
@@ -702,10 +709,11 @@ static const char version_4_template[] = "/*\n"
 
 char *
 toolkit_style_sheet_write_version_3(
-    const struct theme_palette *palette
+    const struct theme_palette          *palette,
+    enum toolkit_style_sheet_font_choice font_choice
 )
 {
-    return write_from_template(version_3_template, palette);
+    return write_from_template(version_3_template, palette, font_choice);
 }
 
 char *
@@ -713,5 +721,5 @@ toolkit_style_sheet_write_version_4(
     const struct theme_palette *palette
 )
 {
-    return write_from_template(version_4_template, palette);
+    return write_from_template(version_4_template, palette, TOOLKIT_STYLE_SHEET_KEEPS_APPLICATION_FONTS);
 }

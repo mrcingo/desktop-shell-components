@@ -12,13 +12,17 @@ files in `~/.config`, and exits:
 |-------------------------|--------------------------------------------------------|
 | `gtk-3.0/gtk.css`       | GTK 3 applications: every widget, flat, in your colors |
 | `gtk-4.0/gtk.css`       | GTK 4 and libadwaita applications: colors              |
-| `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` | dark variant and font (other keys are kept) |
+| `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` | dark variant (other keys are kept) |
 | `swaylock/config`       | the lock screen (Win+L)                                |
 | `swaynag/config`        | sway's prompt bar                                      |
 | `~/.local/share/icons/Adwaita/symbolic/...` | single-color icons in your text color (see below) |
 
-It also sets the desktop's color scheme and font in GSettings, which
-libadwaita, the portals and Chromium-based programs follow.
+It also sets the desktop's color scheme in GSettings, which libadwaita, the
+portals and Chromium-based programs follow.
+
+Programs keep their own fonts: a monospace bar font makes most programs
+look wrong. With `font = bar` every program uses the bar's font instead:
+`gtk.css`, `gtk-font-name` and GSettings' `font-name` are set too.
 
 Your own files are never overwritten: a file is only written when it does
 not exist or starts with this program's marker line. Delete that line to
@@ -44,6 +48,7 @@ Optional. In `~/.config/desktop-shell-components/application-style-export.ini`:
 | `prompts`             | `true`, `false`                 | `true`  |
 | `recolor-icons`       | `true`, `false`                 | `true`  |
 | `color-scheme`        | `auto`, `dark`, `light`         | `auto`  |
+| `font`                | `applications`, `bar`           | `applications` |
 
 `auto` picks dark when the background is dark. Apply with `swaymsg reload`.
 

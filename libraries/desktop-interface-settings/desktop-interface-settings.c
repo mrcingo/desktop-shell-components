@@ -60,7 +60,28 @@ apply_to_schema(
     g_autoptr(GSettings) settings = g_settings_new_full(schema, NULL, NULL);
 
     set_string_if_different(settings, "color-scheme", prefers_dark ? "prefer-dark" : "prefer-light");
-    set_string_if_different(settings, "font-name", font_name);
+
+    if (font_name != NULL) {
+        set_string_if_different(settings, "font-name", font_name);
+    }
+
+    g_settings_sync();
+}
+
+static void
+reset_font_if_equal(
+    GSettingsSchema *schema,
+    const char      *font_name
+)
+{
+    g_autoptr(GSettings) settings     = g_settings_new_full(schema, NULL, NULL);
+    g_autofree char     *current_font = g_settings_get_string(settings, "font-name");
+
+    if (g_strcmp0(current_font, font_name) != 0) {
+        return;
+    }
+
+    g_settings_reset(settings, "font-name");
     g_settings_sync();
 }
 
@@ -77,6 +98,23 @@ desktop_interface_settings_apply(
     }
 
     apply_to_schema(schema, prefers_dark, font_name);
+    g_settings_schema_unref(schema);
+
+    return true;
+}
+
+bool
+desktop_interface_settings_restore_default_font_if_equal(
+    const char *font_name
+)
+{
+    GSettingsSchema *schema = find_interface_schema();
+
+    if (schema == NULL) {
+        return false;
+    }
+
+    reset_font_if_equal(schema, font_name);
     g_settings_schema_unref(schema);
 
     return true;

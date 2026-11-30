@@ -61,4 +61,18 @@ enum managed_file_outcome managed_file_set_key_file_values(
     GError           **error
 );
 
+/*
+ * Removes one key of one group in an INI file, but only while it still
+ * holds expected_value, so a value the user chose since is kept. Every
+ * other line and comment stays; a file that does not parse is left alone.
+ */
+enum managed_file_outcome managed_file_remove_key_file_value_if_equal(
+    const char *configuration_directory,
+    const char *relative_path,
+    const char *group_name,
+    const char *key,
+    const char *expected_value,
+    GError    **error
+);
+
 #endif

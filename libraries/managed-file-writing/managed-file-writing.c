@@ -426,6 +426,105 @@ managed_file_set_key_file_values(
     return outcome;
 }
 
+/* A file that does not parse holds nothing. */
+static bool
+holds_value(
+    GKeyFile   *key_file,
+    const char *group_name,
+    const char *key,
+    const char *expected_value
+)
+{
+    if (key_file == NULL) {
+        return false;
+    }
+
+    g_autofree char *current_value = g_key_file_get_value(key_file, group_name, key, NULL);
+
+    return g_strcmp0(current_value, expected_value) == 0;
+}
+
+/* The file's text without the key; NULL when it does not hold expected_value or cannot be read. */
+static char *
+contents_without_value(
+    const struct existing_file *file,
+    const char                 *group_name,
+    const char                 *key,
+    const char                 *expected_value
+)
+{
+    g_autoptr(GKeyFile) key_file = file->contents != NULL ? parse_key_file(file->contents) : NULL;
+
+    if (!holds_value(key_file, group_name, key, expected_value)) {
+        return NULL;
+    }
+
+    g_key_file_remove_key(key_file, group_name, key, NULL);
+
+    return g_key_file_to_data(key_file, NULL, NULL);
+}
+
+static enum managed_file_outcome
+remove_key_if_equal(
+    const char                 *path,
+    const struct existing_file *file,
+    const char                 *group_name,
+    const char                 *key,
+    const char                 *expected_value,
+    GError                    **error
+)
+{
+    g_autofree char *new_contents = contents_without_value(file, group_name, key, expected_value);
+
+    if (new_contents == NULL) {
+        return MANAGED_FILE_UNCHANGED;
+    }
+
+    return replace_contents(path, file, new_contents, error);
+}
+
+static enum managed_file_outcome
+remove_key_from_path_if_equal(
+    const char *path,
+    const char *group_name,
+    const char *key,
+    const char *expected_value,
+    GError    **error
+)
+{
+    struct existing_file      file    = inspect_existing_file(path);
+    enum managed_file_outcome outcome = remove_key_if_equal(path, &file, group_name, key, expected_value, error);
+
+    clear_existing_file(&file);
+
+    return outcome;
+}
+
+enum managed_file_outcome
+managed_file_remove_key_file_value_if_equal(
+    const char *configuration_directory,
+    const char *relative_path,
+    const char *group_name,
+    const char *key,
+    const char *expected_value,
+    GError    **error
+)
+{
+    g_autofree char *path = build_checked_path(configuration_directory, relative_path, error);
+
+    if (path == NULL) {
+        return MANAGED_FILE_FAILED;
+    }
+
+    g_autofree char *folder = g_path_get_dirname(path);
+
+    if (!resolves_inside(folder, configuration_directory)) {
+        return MANAGED_FILE_UNCHANGED; // through a link to somewhere else, or not there at all
+    }
+
+    return remove_key_from_path_if_equal(path, group_name, key, expected_value, error);
+}
+
 /* A symbolic link or an unreadable file is never ours. */
 static bool
 carries_marker(

@@ -25,10 +25,16 @@ enum application_style_export_color_scheme {
     APPLICATION_STYLE_EXPORT_SCHEME_LIGHT,
 };
 
+enum application_style_export_font {
+    APPLICATION_STYLE_EXPORT_FONT_APPLICATIONS, // programs keep their own fonts
+    APPLICATION_STYLE_EXPORT_FONT_BAR,          // every program in the bar's font
+};
+
 struct application_style_export_settings {
     bool                                       is_enabled;
     bool                                       exports_target[APPLICATION_STYLE_EXPORT_TARGET_COUNT];
     enum application_style_export_color_scheme color_scheme;
+    enum application_style_export_font         font;
     char                                     **recolored_icons; // plain icon names without "-symbolic"; never NULL
 };
 

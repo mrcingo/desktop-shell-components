@@ -125,6 +125,46 @@ test_key_file_values_are_merged(void)
     g_assert_nonnull(strstr(contents, "gtk-font-name=Monaspace Neon 10"));
 }
 
+static enum managed_file_outcome
+remove_font_name(
+    const char *directory
+)
+{
+    return managed_file_remove_key_file_value_if_equal(
+        directory,
+        "settings.ini",
+        "Settings",
+        "gtk-font-name",
+        "Monaspace Neon 10",
+        NULL
+    );
+}
+
+/* A missing file stays missing, and a font the user chose stays. */
+static void
+test_other_key_file_values_are_kept(void)
+{
+    g_autofree char *directory = g_dir_make_tmp("managed-file-XXXXXX", NULL);
+
+    g_assert_cmpint(remove_font_name(directory), ==, MANAGED_FILE_UNCHANGED);
+    write_file(directory, "settings.ini", "[Settings]\ngtk-font-name=Inter 11\n");
+    g_assert_cmpint(remove_font_name(directory), ==, MANAGED_FILE_UNCHANGED);
+}
+
+/* A value written earlier is taken back; the other lines and comments stay. */
+static void
+test_written_key_file_value_is_removed(void)
+{
+    g_autofree char *directory = g_dir_make_tmp("managed-file-XXXXXX", NULL);
+
+    write_file(directory, "settings.ini", "# mine\n[Settings]\ngtk-font-name=Monaspace Neon 10\ngtk-icon-theme-name=Papirus\n");
+    g_assert_cmpint(remove_font_name(directory), ==, MANAGED_FILE_WRITTEN);
+
+    g_autofree char *contents = read_file(directory, "settings.ini");
+
+    g_assert_cmpstr(contents, ==, "# mine\n[Settings]\ngtk-icon-theme-name=Papirus\n");
+}
+
 /* Only our own files are removed; the user's and missing ones are left. */
 static void
 test_only_managed_files_are_removed(void)
@@ -143,12 +183,14 @@ static const struct {
     const char *test_path;
     GTestFunc   test_function;
 } registered_tests[] = {
-    {"/managed-file-writing/kept-current", test_managed_file_is_kept_current  },
-    {"/managed-file-writing/user-file",    test_user_file_is_left_alone       },
-    {"/managed-file-writing/links",        test_links_are_refused             },
-    {"/managed-file-writing/paths",        test_paths_must_stay_inside        },
-    {"/managed-file-writing/key-file",     test_key_file_values_are_merged    },
-    {"/managed-file-writing/removal",      test_only_managed_files_are_removed},
+    {"/managed-file-writing/kept-current", test_managed_file_is_kept_current     },
+    {"/managed-file-writing/user-file",    test_user_file_is_left_alone          },
+    {"/managed-file-writing/links",        test_links_are_refused                },
+    {"/managed-file-writing/paths",        test_paths_must_stay_inside           },
+    {"/managed-file-writing/key-file",     test_key_file_values_are_merged       },
+    {"/managed-file-writing/removal",      test_only_managed_files_are_removed   },
+    {"/managed-file-writing/key-kept",     test_other_key_file_values_are_kept   },
+    {"/managed-file-writing/key-removal",  test_written_key_file_value_is_removed},
 };
 
 int

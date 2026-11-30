@@ -77,12 +77,31 @@ write_managed_file(
     g_free(contents);
 }
 
+static bool
+sets_bar_font(
+    const struct export_context *context
+)
+{
+    return context->settings->font == APPLICATION_STYLE_EXPORT_FONT_BAR;
+}
+
 static void
 export_toolkit_3(
     struct export_context *context
 )
 {
-    write_managed_file(context, "gtk-3.0/gtk.css", style_sheet_marker, toolkit_style_sheet_write_version_3(context->palette));
+    enum toolkit_style_sheet_font_choice font_choice = TOOLKIT_STYLE_SHEET_KEEPS_APPLICATION_FONTS;
+
+    if (sets_bar_font(context)) {
+        font_choice = TOOLKIT_STYLE_SHEET_SETS_ESTABLISHED_FONT;
+    }
+
+    write_managed_file(
+        context,
+        "gtk-3.0/gtk.css",
+        style_sheet_marker,
+        toolkit_style_sheet_write_version_3(context->palette, font_choice)
+    );
 }
 
 static void
@@ -118,16 +137,13 @@ font_name(
 }
 
 static void
-set_toolkit_settings(
+set_toolkit_values(
     struct export_context *context,
-    const char            *relative_path
+    const char            *relative_path,
+    const char *const     *keys,
+    const char *const     *values
 )
 {
-    g_autofree char *font = font_name(context->palette);
-
-    const char *const keys[]   = {"gtk-application-prefer-dark-theme", "gtk-font-name", NULL};
-    const char *const values[] = {prefers_dark(context) ? "true" : "false", font, NULL};
-
     g_autoptr(GError) error = NULL;
 
     const char *directory = context->options->configuration_directory;
@@ -138,6 +154,45 @@ set_toolkit_settings(
         managed_file_set_key_file_values(directory, relative_path, "Settings", keys, values, &error),
         error
     );
+}
+
+/* Takes back only the bar's font written by earlier versions; a font the user chose stays. */
+static void
+remove_toolkit_font(
+    struct export_context *context,
+    const char            *relative_path,
+    const char            *bar_font
+)
+{
+    g_autoptr(GError) error = NULL;
+
+    const char *directory = context->options->configuration_directory;
+
+    report_outcome(
+        context,
+        relative_path,
+        managed_file_remove_key_file_value_if_equal(directory, relative_path, "Settings", "gtk-font-name", bar_font, &error),
+        error
+    );
+}
+
+static void
+set_toolkit_settings(
+    struct export_context *context,
+    const char            *relative_path
+)
+{
+    g_autofree char *font = font_name(context->palette);
+
+    const char *keys[]   = {"gtk-application-prefer-dark-theme", "gtk-font-name", NULL};
+    const char *values[] = {prefers_dark(context) ? "true" : "false", font, NULL};
+
+    if (!sets_bar_font(context)) {
+        keys[1] = NULL; // only the dark variant
+        remove_toolkit_font(context, relative_path, font);
+    }
+
+    set_toolkit_values(context, relative_path, keys, values);
 }
 
 static void
@@ -156,7 +211,13 @@ export_desktop_settings(
 {
     g_autofree char *font = font_name(context->palette);
 
-    desktop_interface_settings_apply(prefers_dark(context), font);
+    if (sets_bar_font(context)) {
+        desktop_interface_settings_apply(prefers_dark(context), font);
+        return;
+    }
+
+    desktop_interface_settings_apply(prefers_dark(context), NULL);
+    desktop_interface_settings_restore_default_font_if_equal(font);
 }
 
 static void
