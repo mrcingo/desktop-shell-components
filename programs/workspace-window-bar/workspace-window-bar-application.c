@@ -1,5 +1,6 @@
 #include <gtk/gtk.h>
 
+#include "compositor-bar-appearance.h"
 #include "compositor-matched-appearance.h"
 #include "compositor-state-tracker.h"
 #include "per-monitor-objects.h"
@@ -17,7 +18,8 @@ struct workspace_window_bar_application {
     struct compositor_state_tracker      *compositor_state;
     struct workspace_window_bar_settings *settings;
     struct compositor_matched_appearance *appearance;
-    struct per_monitor_objects           *panels; // struct workspace_window_bar_panel per monitor
+    struct per_monitor_objects           *panels;          // struct workspace_window_bar_panel per monitor
+    int                                   sway_bar_height; // set in sway's bar configuration; 0 when none
 };
 
 static void
@@ -129,6 +131,7 @@ create_panel_for_monitor(
     struct workspace_window_bar_panel
         *panel = workspace_window_bar_panel_create(bar->gtk_application, monitor, bar->settings, &panel_handler, bar);
 
+    workspace_window_bar_panel_set_sway_bar_height(panel, bar->sway_bar_height);
     show_current_windows(bar, panel);
 
     return panel;
@@ -183,6 +186,38 @@ handle_compositor_gone(
     g_application_quit(G_APPLICATION(bar->gtk_application));
 }
 
+static void
+show_sway_bar_height(
+    struct workspace_window_bar_application *bar,
+    struct workspace_window_bar_panel       *panel
+)
+{
+    workspace_window_bar_panel_set_sway_bar_height(panel, bar->sway_bar_height);
+    show_current_windows(bar, panel);
+}
+
+/* The panels match the height set for sway's bar; appearance is NULL without a bar. */
+static void
+handle_sway_bar_appearance(
+    struct compositor_bar_appearance *appearance,
+    void                             *user_data
+)
+{
+    struct workspace_window_bar_application *bar = user_data;
+
+    bar->sway_bar_height = appearance != NULL ? appearance->bar_height : 0;
+
+    compositor_bar_appearance_destroy(appearance);
+
+    if (bar->panels == NULL) {
+        return; // the bar is being turned off
+    }
+
+    for (guint i = 0; i < per_monitor_objects_count(bar->panels); i++) {
+        show_sway_bar_height(bar, per_monitor_objects_get_object(bar->panels, i));
+    }
+}
+
 /* Settings decide what the tracker must follow and how the panels look. */
 static void
 apply_settings(
@@ -193,6 +228,11 @@ apply_settings(
 
     compositor_state_tracker_follow_title_changes(bar->compositor_state, labels_show_titles);
     compositor_matched_appearance_refresh(bar->appearance, bar->settings->follows_sway_bar);
+    compositor_bar_appearance_request(
+        compositor_state_tracker_get_ipc_client(bar->compositor_state),
+        handle_sway_bar_appearance,
+        bar
+    );
 }
 
 /* One panel per monitor, following the current settings. */

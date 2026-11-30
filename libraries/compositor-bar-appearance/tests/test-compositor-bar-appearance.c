@@ -2,11 +2,12 @@
 
 #include "compositor-bar-appearance.h"
 
-static const char bar_configuration[] = "{\"id\": \"bar-0\", \"font\": \"pango:Monaspace Neon 10\", \"colors\": {"
-                                        "\"background\": \"#222222ff\", \"statusline\": \"#bbbbbbff\","
-                                        "\"inactive_workspace_text\": \"#bbbbbbff\", \"focused_workspace_bg\": \"#005577ff\","
-                                        "\"focused_workspace_text\": \"#eeeeeeff\", \"active_workspace_border\": \"#444444ff\","
-                                        "\"urgent_workspace_bg\": \"#900000ff\"}}";
+static const char
+    bar_configuration[] = "{\"id\": \"bar-0\", \"font\": \"pango:Monaspace Neon 10\", \"bar_height\": 24, \"colors\": {"
+                          "\"background\": \"#222222ff\", \"statusline\": \"#bbbbbbff\","
+                          "\"inactive_workspace_text\": \"#bbbbbbff\", \"focused_workspace_bg\": \"#005577ff\","
+                          "\"focused_workspace_text\": \"#eeeeeeff\", \"active_workspace_border\": \"#444444ff\","
+                          "\"urgent_workspace_bg\": \"#900000ff\"}}";
 
 static struct compositor_bar_appearance *
 parse_text(
@@ -28,6 +29,7 @@ assert_colors_and_font(
     g_assert_cmpstr(appearance->background_color, ==, "#222222ff");
     g_assert_cmpstr(appearance->accent_color, ==, "#005577ff");
     g_assert_cmpstr(appearance->accent_text_color, ==, "#eeeeeeff");
+    g_assert_cmpint(appearance->bar_height, ==, 24);
 }
 
 static void

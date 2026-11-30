@@ -8,9 +8,10 @@
 #include "window-tab-strip-grouping.h"
 
 /*
- * The windows of a bar laid out in a row: per workspace (named when every
- * workspace is listed), windows that share a screen joined into one group,
- * other windows apart, as browsers show tab groups.
+ * The windows of a bar laid out in one row: per workspace (named when every
+ * workspace is listed), windows that share a screen side by side, and a gap
+ * before other windows, as browsers show tab groups. Every window is a
+ * direct child of the row, so tabs can share its width equally.
  */
 
 struct workspace_window_bar_tab_strip_layout {
@@ -19,7 +20,7 @@ struct workspace_window_bar_tab_strip_layout {
     void *user_data;
 
     bool shows_workspace_names;
-    bool joins_groups; // false puts every window in the row on its own
+    bool separates_groups; // a gap between groups; false lists windows without one
 };
 
 /* Appends the strip's windows to entry_row, a horizontal GtkBox. */

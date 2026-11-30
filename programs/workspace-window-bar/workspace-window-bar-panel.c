@@ -17,7 +17,9 @@ struct workspace_window_bar_panel {
     GdkMonitor                                      *monitor;
     GtkWindow                                       *window;
     GtkWidget                                       *entry_row;
-    char                                            *shown_state; // see describe_shown_state()
+    char                                            *shown_state;     // see describe_shown_state()
+    int                                              sway_bar_height; // 0 until known, or when sway sizes its bar to its font
+    GtkSizeGroup                                    *tab_widths;      // every tab equally wide, renewed with the tabs
 };
 
 static char *
@@ -163,7 +165,7 @@ create_close_button(
     return close_button;
 }
 
-/* Tabs shrink, as a browser's do, instead of pushing the bar past the monitor. */
+/* Tabs share the bar's width and shrink, as a browser's do, instead of pushing the bar past the monitor. */
 static GtkWidget *
 create_tab_label(
     struct workspace_window_bar_panel *panel,
@@ -177,6 +179,7 @@ create_tab_label(
     gtk_label_set_ellipsize(GTK_LABEL(tab_label), PANGO_ELLIPSIZE_END);
     gtk_label_set_width_chars(GTK_LABEL(tab_label), MINIMUM_TAB_LABEL_CHARACTERS);
     gtk_label_set_max_width_chars(GTK_LABEL(tab_label), MAXIMUM_TAB_LABEL_CHARACTERS);
+    gtk_widget_set_hexpand(tab_label, TRUE);
 
     return tab_label;
 }
@@ -206,6 +209,7 @@ create_window_tab(
 {
     GtkWidget *window_tab = create_tab_contents(panel, window);
 
+    gtk_size_group_add_widget(panel->tab_widths, window_tab);
     remember_container_id(window_tab, window->container_id);
     listen_to_every_mouse_button(panel, window_tab);
     style_window_entry(window_tab, window, "workspace-window-bar-tab");
@@ -241,20 +245,17 @@ remove_all_entries(
 }
 
 /*
- * A set height wins; otherwise a bottom bar matches the space sway's top bar
- * reserves, and a top bar takes its natural height, as it would otherwise
- * measure itself. The default size must change too, or GTK keeps 200px.
+ * A set height wins, then the height set for sway's bar; otherwise a bottom
+ * bar matches the space sway's top bar reserves, and a top bar takes its
+ * natural height, as it cannot measure a bar it adds to. The default size
+ * must change too, or GTK keeps 200px.
  */
 static int
-choose_panel_height(
+match_top_bar_space(
     struct workspace_window_bar_panel *panel,
     int                                top_bar_height
 )
 {
-    if (panel->settings->height > 0) {
-        return panel->settings->height;
-    }
-
     if (panel->settings->is_at_top) {
         return -1;
     }
@@ -266,6 +267,40 @@ choose_panel_height(
     return top_bar_height;
 }
 
+static int
+choose_panel_height(
+    struct workspace_window_bar_panel *panel,
+    int                                top_bar_height
+)
+{
+    if (panel->settings->height > 0) {
+        return panel->settings->height;
+    }
+
+    if (panel->sway_bar_height > 0) {
+        return panel->sway_bar_height;
+    }
+
+    return match_top_bar_space(panel, top_bar_height);
+}
+
+/*
+ * Left to GTK, a top bar of natural height would also take its natural
+ * width instead of the monitor's, so the height is measured and set.
+ */
+static int
+measure_natural_height(
+    struct workspace_window_bar_panel *panel
+)
+{
+    int natural_height = 0;
+
+    gtk_widget_set_size_request(panel->entry_row, -1, -1);
+    gtk_widget_measure(panel->entry_row, GTK_ORIENTATION_VERTICAL, -1, NULL, &natural_height, NULL, NULL);
+
+    return natural_height;
+}
+
 static void
 apply_panel_height(
     struct workspace_window_bar_panel *panel,
@@ -273,6 +308,10 @@ apply_panel_height(
 )
 {
     int panel_height = choose_panel_height(panel, top_bar_height);
+
+    if (panel_height < 0) {
+        panel_height = measure_natural_height(panel);
+    }
 
     gtk_widget_set_size_request(panel->entry_row, -1, panel_height);
     gtk_window_set_default_size(panel->window, -1, panel_height);
@@ -336,13 +375,48 @@ describe_shown_state(
     GString   *state      = g_string_new(NULL);
     GPtrArray *workspaces = window_tab_strip_grouping_get_workspaces(strip);
 
-    g_string_append_printf(state, "%d\n", output->space_reserved_above_workspace);
+    g_string_append_printf(state, "%d %d\n", output->space_reserved_above_workspace, panel->sway_bar_height);
 
     for (guint i = 0; i < workspaces->len; i++) {
         append_workspace_state(panel, state, g_ptr_array_index(workspaces, i));
     }
 
     return g_string_free(state, FALSE);
+}
+
+static void
+renew_tab_widths(
+    struct workspace_window_bar_panel *panel
+)
+{
+    g_clear_object(&panel->tab_widths);
+
+    panel->tab_widths = gtk_size_group_new(GTK_SIZE_GROUP_HORIZONTAL);
+}
+
+/* Windows in opening order are not sorted by workspace, so names would mislead. */
+static bool
+shows_workspace_names(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (settings->keeps_opening_order) {
+        return false;
+    }
+
+    return settings->lists_every_workspace;
+}
+
+static bool
+separates_groups(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (settings->keeps_opening_order) {
+        return false;
+    }
+
+    return settings->shows_tabs;
 }
 
 static void
@@ -355,13 +429,14 @@ rebuild_entries(
     const struct workspace_window_bar_tab_strip_layout layout = {
         .create_window_entry   = create_window_entry,
         .user_data             = panel,
-        .shows_workspace_names = panel->settings->lists_every_workspace,
-        .joins_groups          = panel->settings->shows_tabs,
+        .shows_workspace_names = shows_workspace_names(panel->settings),
+        .separates_groups      = separates_groups(panel->settings),
     };
 
     remove_all_entries(panel);
-    apply_panel_height(panel, output->space_reserved_above_workspace);
+    renew_tab_widths(panel);
     workspace_window_bar_tab_strip_fill(panel->entry_row, strip, &layout);
+    apply_panel_height(panel, output->space_reserved_above_workspace);
 }
 
 /* Takes ownership of new_state. */
@@ -412,11 +487,13 @@ arrange_listed_windows(
     const struct compositor_output      *output
 )
 {
-    if (panel->settings->lists_every_workspace) {
-        return window_tab_strip_grouping_arrange(tree, NULL);
+    const struct compositor_output *listed_output = panel->settings->lists_every_workspace ? NULL : output;
+
+    if (panel->settings->keeps_opening_order) {
+        return window_tab_strip_grouping_list_as_opened(tree, listed_output);
     }
 
-    return window_tab_strip_grouping_arrange(tree, output);
+    return window_tab_strip_grouping_arrange(tree, listed_output);
 }
 
 void
@@ -439,6 +516,15 @@ workspace_window_bar_panel_show_windows(
 
     show_strip(panel, output, strip);
     window_tab_strip_grouping_destroy(strip);
+}
+
+void
+workspace_window_bar_panel_set_sway_bar_height(
+    struct workspace_window_bar_panel *panel,
+    int                                sway_bar_height
+)
+{
+    panel->sway_bar_height = sway_bar_height;
 }
 
 const char *
@@ -531,6 +617,7 @@ workspace_window_bar_panel_destroy(
     }
 
     gtk_window_destroy(panel->window);
+    g_clear_object(&panel->tab_widths);
     g_object_unref(panel->monitor);
     g_free(panel->shown_state);
     g_free(panel);

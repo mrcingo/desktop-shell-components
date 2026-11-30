@@ -259,6 +259,32 @@ test_an_output_lists_only_its_workspace(
     g_assert_cmpuint(workspace_count(test_tree), ==, 1);
 }
 
+/* A window opened later stays after an earlier one, wherever sway puts it. */
+static void
+test_windows_are_listed_in_opening_order(
+    struct test_tree *test_tree,
+    const void       *unused_test_data
+)
+{
+    add_window(test_tree, 7, "1", false, &workspace_area);
+    add_window(test_tree, 3, "2", true, &free_frame);
+    add_window(test_tree, 5, "1", false, &workspace_area);
+
+    test_tree->strip = window_tab_strip_grouping_list_as_opened(&test_tree->tree, NULL);
+
+    assert_group(test_tree, 0, 0, WINDOW_TAB_ARRANGEMENT_AS_OPENED, 3);
+    g_assert_cmpint(
+        ((struct compositor_window *)g_ptr_array_index(group_at(test_tree->strip, 0, 0)->windows, 0))->container_id,
+        ==,
+        3
+    );
+    g_assert_cmpint(
+        ((struct compositor_window *)g_ptr_array_index(group_at(test_tree->strip, 0, 0)->windows, 2))->container_id,
+        ==,
+        7
+    );
+}
+
 static void
 test_no_windows_give_no_workspaces(
     struct test_tree *test_tree,
@@ -286,6 +312,7 @@ static const struct {
     {"/window-tab-strip-grouping/snapped-windows-on-a-hidden-workspace-form-one-group",
      test_snapped_windows_on_a_hidden_workspace_form_one_group                                                                      },
     {"/window-tab-strip-grouping/an-output-lists-only-its-workspace",                   test_an_output_lists_only_its_workspace     },
+    {"/window-tab-strip-grouping/windows-are-listed-in-opening-order",                  test_windows_are_listed_in_opening_order    },
     {"/window-tab-strip-grouping/no-windows-give-no-workspaces",                        test_no_windows_give_no_workspaces          },
 };
 

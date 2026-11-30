@@ -47,6 +47,9 @@ void workspace_window_bar_panel_destroy(struct workspace_window_bar_panel *panel
 /* The connector name of the panel's monitor, such as eDP-1. */
 const char *workspace_window_bar_panel_get_output_name(struct workspace_window_bar_panel *panel);
 
+/* The height set in sway's bar configuration, 0 when none; applies at the next workspace_window_bar_panel_show_windows(). */
+void workspace_window_bar_panel_set_sway_bar_height(struct workspace_window_bar_panel *panel, int sway_bar_height);
+
 /* Shows nothing while the compositor does not know the panel's monitor. */
 void
 workspace_window_bar_panel_show_windows(struct workspace_window_bar_panel *panel, const struct compositor_window_tree *tree);
