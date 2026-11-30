@@ -12,6 +12,7 @@ executable(
     ],
     dependencies: [
         compositor_ipc_client_dependency,
+        focused_application_check_dependency,
         json_glib_dependency,
         notification_rules_dependency,
         notification_sound_player_dependency,

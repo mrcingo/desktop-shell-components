@@ -230,3 +230,25 @@ notification_store_mark_all_read(
         mark_read(g_ptr_array_index(store->notifications, i), newly_read);
     }
 }
+
+static void
+add_if_unread(
+    struct notification_request *stored,
+    GPtrArray                   *unread
+)
+{
+    if (stored->is_unread) {
+        g_ptr_array_add(unread, notification_request_ref(stored));
+    }
+}
+
+void
+notification_store_list_unread(
+    struct notification_store *store,
+    GPtrArray                 *unread
+)
+{
+    for (guint i = 0; i < store->notifications->len; i++) {
+        add_if_unread(g_ptr_array_index(store->notifications, i), unread);
+    }
+}

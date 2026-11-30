@@ -93,6 +93,10 @@ reload* applies changes, except the history size, which applies on restart.
 	*on-at-start* = _true_|_false_++
 	*critical-sounds* = _true_|_false_
 
+*[read]*
+	*while-in-application* = _true_|_false_ (a notification from the focused window's application arrives read, silently)++
+	*on-switching-to-application* = _true_|_false_ (focusing an application's window marks its notifications read)
+
 *[app:*_NAME_*]*, matching the application name or desktop entry, ignoring case
 	*play-sound*, *urgency* = _low_|_normal_|_critical_, *timeout*, *ignore* = _true_|_false_
 

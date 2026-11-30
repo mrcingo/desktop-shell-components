@@ -48,4 +48,7 @@ struct notification_request *notification_store_find_latest_unread(struct notifi
 /* Adds every notification that was unread to newly_read, as references the caller releases. */
 void notification_store_mark_all_read(struct notification_store *store, GPtrArray *newly_read);
 
+/* Adds every unread notification to unread, newest first, as references the caller releases. */
+void notification_store_list_unread(struct notification_store *store, GPtrArray *unread);
+
 #endif

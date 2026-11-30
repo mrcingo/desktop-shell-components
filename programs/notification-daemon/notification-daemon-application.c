@@ -1,6 +1,7 @@
 #include <json-glib/json-glib.h>
 
 #include "compositor-ipc-client.h"
+#include "focused-application-check.h"
 #include "notification-daemon-application.h"
 #include "notification-daemon-settings.h"
 #include "notification-sound-player.h"
@@ -24,9 +25,12 @@ struct notification_daemon_application {
     struct notification_sound_player         *sound_player;
     struct notification_specification_server *server;
     struct compositor_ipc_client             *compositor;    // NULL without a compositor
+    struct compositor_ipc_client             *focus_watch;   // only while notifications are unread; see update_focus_watching()
     GHashTable                               *expiry_timers; // notification ID -> GSource ID
     bool                                      do_not_disturb;
 };
+
+static void update_focus_watching(struct notification_daemon_application *daemon);
 
 /* ---- State shown in the status bar ---- */
 
@@ -77,6 +81,7 @@ publish_center_state(
     };
 
     notification_specification_server_publish_center_state(daemon->server, &state);
+    update_focus_watching(daemon);
 }
 
 /* ---- Expiry: a notification counts as expired for its sender after its timeout ---- */
@@ -352,6 +357,29 @@ release_and_return_id(
     return id;
 }
 
+static const struct notification_rule *
+find_rule(
+    const struct notification_daemon_application *daemon,
+    const struct notification_request            *notification
+)
+{
+    return notification_rules_find(daemon->settings->rules, notification->application_name, notification->desktop_entry);
+}
+
+/* The sound and the status bar's count, once it is known that the person is not in the sender's application. */
+static void
+announce(
+    struct notification_daemon_application *daemon,
+    struct notification_request            *notification
+)
+{
+    play_sound_if_wanted(daemon, notification, find_rule(daemon, notification));
+    publish_center_state(daemon);
+}
+
+static void
+announce_after_checking_sender(struct notification_daemon_application *daemon, struct notification_request *notification);
+
 static void
 store_and_react(
     struct notification_daemon_application *daemon,
@@ -364,8 +392,7 @@ store_and_react(
 
     store_notification(daemon, notification, replaces_id);
     start_expiry_timer(daemon, notification->id, timeout);
-    play_sound_if_wanted(daemon, notification, rule);
-    publish_center_state(daemon);
+    announce_after_checking_sender(daemon, notification);
 }
 
 static uint32_t
@@ -376,13 +403,8 @@ handle_notify(
 )
 {
     struct notification_daemon_application *daemon = user_data;
-    const struct notification_rule         *rule   = notification_rules_find(
-        daemon->settings->rules,
-        notification->application_name,
-        notification->desktop_entry
-    );
 
-    store_and_react(daemon, notification, replaces_id, rule);
+    store_and_react(daemon, notification, replaces_id, find_rule(daemon, notification));
 
     return release_and_return_id(notification);
 }
@@ -449,6 +471,287 @@ handle_mark_all_read(
     }
 
     publish_center_state(daemon);
+}
+
+/* ---- Reading by using the sender's application ---- */
+
+static bool
+sender_owns_focus_in(
+    const struct compositor_window_tree *tree,
+    const struct notification_request   *notification
+)
+{
+    if (tree == NULL) {
+        return false;
+    }
+
+    return focused_application_check_owns_focus(tree, notification->sender_process_id, notification->application_name, "/proc");
+}
+
+/* Seen where it came from: read, without a sound. Transient ones were never unread. */
+static void
+take_as_read(
+    struct notification_daemon_application *daemon,
+    struct notification_request            *notification
+)
+{
+    if (notification->is_unread) {
+        mark_read(daemon, notification);
+    }
+
+    publish_center_state(daemon);
+}
+
+struct arrival {
+    struct notification_daemon_application *daemon;
+    struct notification_request            *notification;
+};
+
+/* A notification replaced or withdrawn while waiting needs nothing more. */
+static void
+react_to_arrival(
+    struct notification_daemon_application *daemon,
+    struct notification_request            *notification,
+    bool                                    sender_is_in_use
+)
+{
+    if (notification_store_find(daemon->store, notification->id) != notification) {
+        return;
+    }
+
+    if (sender_is_in_use) {
+        take_as_read(daemon, notification);
+        return;
+    }
+
+    announce(daemon, notification);
+}
+
+static void
+finish_arrival(
+    struct arrival *arrival,
+    bool            sender_is_in_use
+)
+{
+    react_to_arrival(arrival->daemon, arrival->notification, sender_is_in_use);
+    notification_request_unref(arrival->notification);
+    g_free(arrival);
+}
+
+static void
+handle_arrival_tree(
+    const struct compositor_window_tree *tree,
+    void                                *user_data
+)
+{
+    struct arrival *arrival = user_data;
+
+    finish_arrival(arrival, sender_owns_focus_in(tree, arrival->notification));
+}
+
+static bool
+checks_sender_on_arrival(
+    const struct notification_daemon_application *daemon
+)
+{
+    if (daemon->compositor == NULL) {
+        return false;
+    }
+
+    return daemon->settings->reads_while_in_application;
+}
+
+/* The process is kept for later focus changes, whichever setting asked for it. */
+static void
+handle_arrival_sender_process(
+    int   process_id,
+    void *user_data
+)
+{
+    struct arrival *arrival = user_data;
+
+    arrival->notification->sender_process_id = process_id;
+
+    if (!checks_sender_on_arrival(arrival->daemon)) {
+        finish_arrival(arrival, false);
+        return;
+    }
+
+    focused_application_check_read_tree(arrival->daemon->compositor, handle_arrival_tree, arrival);
+}
+
+static bool
+follows_sender_applications(
+    const struct notification_daemon_application *daemon
+)
+{
+    if (daemon->compositor == NULL) {
+        return false;
+    }
+
+    if (daemon->settings->reads_while_in_application) {
+        return true;
+    }
+
+    return daemon->settings->reads_on_switching_to_application;
+}
+
+/* The sound and the count wait a moment for the sender's process and the focused window. */
+static void
+announce_after_checking_sender(
+    struct notification_daemon_application *daemon,
+    struct notification_request            *notification
+)
+{
+    if (!follows_sender_applications(daemon)) {
+        announce(daemon, notification);
+        return;
+    }
+
+    struct arrival *arrival = g_new0(struct arrival, 1);
+
+    *arrival = (struct arrival){.daemon = daemon, .notification = notification_request_ref(notification)};
+
+    notification_specification_server_find_sender_process(
+        daemon->server,
+        notification->sender_bus_name,
+        handle_arrival_sender_process,
+        arrival
+    );
+}
+
+static void
+mark_read_if_sender_in_use(
+    struct notification_daemon_application *daemon,
+    const struct compositor_window_tree    *tree,
+    struct notification_request            *notification
+)
+{
+    if (sender_owns_focus_in(tree, notification)) {
+        mark_read(daemon, notification);
+    }
+}
+
+static void
+handle_switch_tree(
+    const struct compositor_window_tree *tree,
+    void                                *user_data
+)
+{
+    struct notification_daemon_application *daemon = user_data;
+
+    g_autoptr(GPtrArray) unread = g_ptr_array_new_with_free_func((GDestroyNotify)notification_request_unref);
+
+    notification_store_list_unread(daemon->store, unread);
+
+    for (guint i = 0; i < unread->len; i++) {
+        mark_read_if_sender_in_use(daemon, tree, g_ptr_array_index(unread, i));
+    }
+
+    publish_center_state(daemon);
+}
+
+static bool
+is_focus_change(
+    uint32_t  event_type,
+    JsonNode *event_payload
+)
+{
+    if (event_type != COMPOSITOR_IPC_EVENT_WINDOW_CHANGED) {
+        return false;
+    }
+
+    if (!JSON_NODE_HOLDS_OBJECT(event_payload)) {
+        return false;
+    }
+
+    return g_strcmp0(typed_json_lookup_string_member(json_node_get_object(event_payload), "change"), "focus") == 0;
+}
+
+/* The tree comes through the main connection, which outlives the watch. */
+static void
+handle_focus_watch_event(
+    void     *user_data,
+    uint32_t  event_type,
+    JsonNode *event_payload
+)
+{
+    struct notification_daemon_application *daemon = user_data;
+
+    if (!is_focus_change(event_type, event_payload)) {
+        return;
+    }
+
+    if (daemon->compositor != NULL) {
+        focused_application_check_read_tree(daemon->compositor, handle_switch_tree, daemon);
+    }
+}
+
+/* The main connection notices when the compositor goes. */
+static void
+handle_focus_watch_lost(
+    void *user_data
+)
+{}
+
+static const struct compositor_ipc_client_handler focus_watch_handler = {
+    .handle_event           = handle_focus_watch_event,
+    .handle_connection_lost = handle_focus_watch_lost,
+};
+
+static struct compositor_ipc_client *
+open_focus_watch(
+    struct notification_daemon_application *daemon
+)
+{
+    g_autoptr(GError) error = NULL;
+
+    struct compositor_ipc_client
+        *client = compositor_ipc_client_connect(daemon->options->compositor_socket_path, &focus_watch_handler, daemon, &error);
+
+    if (client == NULL) {
+        g_warning("Cannot follow window focus: %s", error->message);
+        return NULL;
+    }
+
+    compositor_ipc_client_send_request(client, COMPOSITOR_IPC_REQUEST_SUBSCRIBE_TO_EVENTS, "[\"window\"]", NULL, NULL);
+
+    return client;
+}
+
+static bool
+should_watch_focus(
+    struct notification_daemon_application *daemon
+)
+{
+    if (daemon->compositor == NULL) {
+        return false;
+    }
+
+    if (!daemon->settings->reads_on_switching_to_application) {
+        return false;
+    }
+
+    return notification_store_count_unread(daemon->store) > 0;
+}
+
+/*
+ * Window events come for every title change, so they are only followed
+ * while something is unread: with nothing unread the daemon never wakes.
+ */
+static void
+update_focus_watching(
+    struct notification_daemon_application *daemon
+)
+{
+    if (!should_watch_focus(daemon)) {
+        g_clear_pointer(&daemon->focus_watch, compositor_ipc_client_destroy);
+        return;
+    }
+
+    if (daemon->focus_watch == NULL) {
+        daemon->focus_watch = open_focus_watch(daemon);
+    }
 }
 
 struct activation {
@@ -615,6 +918,16 @@ is_configuration_reload(
 }
 
 static void
+apply_configuration_reload(
+    struct notification_daemon_application *daemon
+)
+{
+    replaced_executable_restart_if_replaced(daemon->options->executable_restart);
+    load_settings(daemon);
+    update_focus_watching(daemon);
+}
+
+static void
 handle_compositor_event(
     void     *user_data,
     uint32_t  event_type,
@@ -629,8 +942,7 @@ handle_compositor_event(
     }
 
     if (is_configuration_reload(event_type, event_payload)) {
-        replaced_executable_restart_if_replaced(daemon->options->executable_restart);
-        load_settings(daemon);
+        apply_configuration_reload(daemon);
     }
 }
 
@@ -734,6 +1046,7 @@ stop(
     struct notification_daemon_application *daemon
 )
 {
+    g_clear_pointer(&daemon->focus_watch, compositor_ipc_client_destroy);
     g_clear_pointer(&daemon->compositor, compositor_ipc_client_destroy);
     g_clear_pointer(&daemon->server, notification_specification_server_destroy);
     g_clear_pointer(&daemon->expiry_timers, g_hash_table_destroy);

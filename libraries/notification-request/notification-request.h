@@ -45,6 +45,8 @@ struct notification_request {
 
     bool is_unread;
     bool is_open; // not yet expired or closed
+
+    int sender_process_id; // 0 until the receiver asks the bus, or when the bus cannot tell
 };
 
 enum {

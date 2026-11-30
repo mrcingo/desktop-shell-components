@@ -4,7 +4,8 @@
 # session bus is touched. Sounds go to a fake player that only writes down
 # what it would play. Checks capabilities, sounds and their rules, the status
 # bar properties, bringing up the sender's window, expiry, closing,
-# do-not-disturb and per-application rules, and reports idle resource use.
+# do-not-disturb, per-application rules and reading by using the sender's
+# application, and reports idle resource use.
 #
 # Usage: test-notification-daemon-in-headless-compositor.sh BUILD_DIRECTORY OUTPUT_DIRECTORY
 set -eu
@@ -135,11 +136,13 @@ test_activate_latest_by_name() {
     check "nothing is unread any more" "center_property UnreadCount | grep -q 'uint32 0'"
 }
 
-# A script running in a terminal sends; the terminal's window comes up.
+# A script running in a terminal sends once Slack has focus again; the terminal's window comes up.
 test_activate_latest_by_process() {
-    swaymsg -s "$headless_socket" "exec foot -T notifying-terminal python3 $tools_directory/send-test-notification.py build-finished Done --stay 30" > /dev/null
-    sleep 1.2
+    swaymsg -s "$headless_socket" "exec foot -T notifying-terminal sh -c 'sleep 0.8; exec python3 $tools_directory/send-test-notification.py build-finished Done --stay 30'" > /dev/null
+    sleep 0.4
     swaymsg -s "$headless_socket" '[title="slack-window"] focus' > /dev/null
+    sleep 1.2
+    check "a notification from a window not in use stays unread" "center_property UnreadCount | grep -q 'uint32 1'"
     center_call ActivateLatest
     sleep 0.6
     check "ActivateLatest brings up the sending terminal" '[ "$(focused_title)" = "notifying-terminal" ]'
@@ -187,6 +190,35 @@ test_expiry_and_closing() {
     check "MarkAllRead empties the latest text" "center_property LatestText | grep -q \"''\""
 }
 
+focus_title() {
+    swaymsg -s "$headless_socket" "[title=\"$1\"] focus" > /dev/null
+    sleep 0.3
+}
+
+# Slack's window has focus, so its notification is seen as it arrives.
+test_reading_in_the_application() {
+    wait_for_sound_interval
+    focus_title slack-window
+    before=$(sound_count)
+    notify Slack "Seen in Slack" > /dev/null
+    sleep 0.3
+    check "a notification from the application in use arrives read" "center_property UnreadCount | grep -q 'uint32 0'"
+    check "a notification from the application in use is silent" '[ "$(sound_count)" = "$before" ]'
+}
+
+# Switching to Slack reads what it sent; switching elsewhere reads nothing.
+test_reading_on_switching() {
+    focus_title other-window
+    waiting_id=$(notify Slack "Read when switching")
+    sleep 0.3
+    check "a notification from another application stays unread" "center_property UnreadCount | grep -q 'uint32 1'"
+    focus_title notifying-terminal
+    check "switching to an unrelated window reads nothing" "center_property UnreadCount | grep -q 'uint32 1'"
+    focus_title slack-window
+    check "switching to the sender's application reads it" "center_property UnreadCount | grep -q 'uint32 0'"
+    check "reading by switching dismisses it for the sender" "signal_seen \"NotificationClosed (uint32 $waiting_id, uint32 2)\""
+}
+
 # A second copy for the same display leaves at once; one for another display finds the name taken.
 test_second_copies() {
     "$build_directory/programs/notification-daemon/desktop-shell-notification-daemon" --config "$output_directory/notification-daemon.ini"
@@ -219,6 +251,8 @@ run_test() {
     test_sound_rules
     test_do_not_disturb_and_rules
     test_expiry_and_closing
+    test_reading_in_the_application
+    test_reading_on_switching
     test_second_copies
     report_idle_resource_usage
     echo "$failures failed"

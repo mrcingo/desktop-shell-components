@@ -11,7 +11,7 @@ colors and font from your sway bar, or from your GTK theme.
 
 | Program                                                  | Adds                                              |
 |----------------------------------------------------------|---------------------------------------------------|
-| [window bar](programs/workspace-window-bar)              | the windows of the current workspace, at the bottom |
+| [window bar](programs/workspace-window-bar)              | the windows of the current workspace, or browser-like tabs of every window |
 | [window switcher](programs/window-switcher)              | Alt+Tab with live previews                        |
 | [window title format](programs/window-title-format)     | the process ID in each window's title bar         |
 | [application style export](programs/application-style-export) | the shared look for GTK apps, lock screen, prompts |
