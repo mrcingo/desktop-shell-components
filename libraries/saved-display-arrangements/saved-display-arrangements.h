@@ -8,7 +8,7 @@
 #include "compositor-output-list.h"
 
 /*
- * Monitor arrangements people locked, one per set of monitors: the laptop
+ * Monitor arrangements people made or locked, one per set of monitors: the laptop
  * alone, the laptop with the office monitor, the laptop with the one at
  * home. Monitors are recognised by make, model and serial number, so a
  * locked arrangement comes back whichever port a monitor is plugged into.
@@ -40,6 +40,22 @@ bool saved_display_arrangements_is_locked(
 struct compositor_output_list *saved_display_arrangements_build_locked_layout(
     const struct saved_display_arrangements *arrangements,
     const struct compositor_output_list     *outputs
+);
+
+/*
+ * outputs moved to their remembered places, locked or not, or NULL when
+ * this set of monitors has none or the saved places are incomplete. Free
+ * with compositor_output_list_destroy().
+ */
+struct compositor_output_list *saved_display_arrangements_build_remembered_layout(
+    const struct saved_display_arrangements *arrangements,
+    const struct compositor_output_list     *outputs
+);
+
+/* Remembers where outputs are, as Windows remembers a display arrangement; a lock stays as it was. */
+void saved_display_arrangements_remember(
+    struct saved_display_arrangements   *arrangements,
+    const struct compositor_output_list *outputs
 );
 
 /* Remembers where outputs are now and locks that arrangement. */

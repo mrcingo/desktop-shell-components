@@ -151,6 +151,34 @@ assert_lock_then_unlock(
 }
 
 static void
+assert_remembered_without_lock(
+    struct saved_display_arrangements   *arrangements,
+    const struct compositor_output_list *outputs
+)
+{
+    saved_display_arrangements_remember(arrangements, outputs);
+    g_assert_false(saved_display_arrangements_is_locked(arrangements, outputs));
+    g_assert_null(saved_display_arrangements_build_locked_layout(arrangements, outputs));
+
+    struct compositor_output_list *layout = saved_display_arrangements_build_remembered_layout(arrangements, outputs);
+
+    assert_place(layout, "HDMI-A-1", 1920, 120);
+    compositor_output_list_destroy(layout);
+}
+
+/* An arrangement made but never locked still comes back for those who want it. */
+static void
+test_made_arrangement_is_remembered(void)
+{
+    struct saved_display_arrangements *arrangements = saved_display_arrangements_load("/nonexistent/saved.ini");
+    struct compositor_output_list     *outputs      = parse_reply(laptop_and_monitor_reply);
+
+    assert_remembered_without_lock(arrangements, outputs);
+    compositor_output_list_destroy(outputs);
+    saved_display_arrangements_destroy(arrangements);
+}
+
+static void
 test_unlocked_arrangement_is_not_restored(void)
 {
     struct saved_display_arrangements *arrangements = saved_display_arrangements_load("/nonexistent/saved.ini");
@@ -231,6 +259,7 @@ static const struct {
 } registered_tests[] = {
     {"/saved-display-arrangements/restored-on-any-port", test_locked_arrangement_comes_back_on_any_port},
     {"/saved-display-arrangements/unlocked",             test_unlocked_arrangement_is_not_restored     },
+    {"/saved-display-arrangements/remembered",           test_made_arrangement_is_remembered           },
     {"/saved-display-arrangements/damaged-places",       test_damaged_places_are_ignored               },
     {"/saved-display-arrangements/unreadable-file",      test_unreadable_file_warns_and_reads_empty    },
 };

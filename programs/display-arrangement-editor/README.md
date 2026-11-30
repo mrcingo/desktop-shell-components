@@ -9,9 +9,12 @@ settings of Windows.
   others and lines up with their edges and centers. It moves as soon as you
   drop it.
 - **Side by side** puts every screen in a row, tops in line.
-- **Lock arrangement** keeps it: whenever the same monitors are connected,
+- Where you put them is remembered, as on Windows: whenever the same
+  monitors are connected, and after `swaymsg reload`,
   `desktop-shell-display-arrangement-keeper` puts them back there, whichever
-  port they are plugged into. **Unlock** to change it.
+  port they are plugged into.
+- **Lock arrangement** stops the screens from being dragged by accident.
+  **Unlock** to change it.
 
 Escape closes the window.
 
@@ -28,11 +31,12 @@ copied from `/etc/xdg/desktop-shell-components/`:
 
     [keeper]
     restore-locked-arrangements = true
+    restore-unlocked-arrangements = true
 
     [editor]
     snap-distance = 16
 
-Locked arrangements are kept in
+Arrangements are kept in
 `~/.local/state/desktop-shell-components/saved-display-arrangements.ini`.
 
 ## Resources

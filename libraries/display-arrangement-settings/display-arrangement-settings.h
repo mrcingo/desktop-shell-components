@@ -10,9 +10,10 @@
  */
 
 struct display_arrangement_settings {
-    bool restores_locked_arrangements; // put monitors back where they were locked
-    int  snap_distance;                // pixels on screen within which edges line up while dragging
-    bool follows_sway_bar;             // the editor takes the bar's colors and font
+    bool restores_locked_arrangements;   // put monitors back where they were locked; false restores nothing
+    bool restores_unlocked_arrangements; // also where they were last put in the editor, as Windows does
+    int  snap_distance;                  // pixels on screen within which edges line up while dragging
+    bool follows_sway_bar;               // the editor takes the bar's colors and font
 };
 
 /* override_path is the --config file, or NULL. Never returns NULL. */

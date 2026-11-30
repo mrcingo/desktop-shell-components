@@ -9,8 +9,9 @@
 
 static const char locked_key[] = "locked";
 
-static const char file_comment[] = " Monitor arrangements locked in the display arrangement editor, one group per set of\n"
-                                   " monitors. Each monitor's line holds its x;y place. Unlock in the editor to change them.";
+static const char
+    file_comment[] = " Monitor arrangements made or locked in the display arrangement editor, one group per set of\n"
+                     " monitors. Each monitor's line holds its x;y place. Unlock in the editor to change them.";
 
 /* Beyond any real arrangement, so a damaged file cannot move a monitor out of reach. */
 enum {
@@ -23,7 +24,9 @@ struct saved_display_arrangements {
 };
 
 char *
-saved_display_arrangements_default_path(void)
+saved_display_arrangements_default_path(
+    void
+)
 {
     return g_build_filename(g_get_user_state_dir(), "desktop-shell-components", "saved-display-arrangements.ini", NULL);
 }
@@ -236,6 +239,19 @@ saved_display_arrangements_build_locked_layout(
         return NULL;
     }
 
+    return saved_display_arrangements_build_remembered_layout(arrangements, outputs);
+}
+
+struct compositor_output_list *
+saved_display_arrangements_build_remembered_layout(
+    const struct saved_display_arrangements *arrangements,
+    const struct compositor_output_list     *outputs
+)
+{
+    if (outputs->count == 0) {
+        return NULL;
+    }
+
     g_autofree char *group_name = build_group_name(outputs);
 
     struct compositor_output_list *layout = compositor_output_list_copy(outputs);
@@ -261,6 +277,23 @@ remember_place(
     g_key_file_set_integer_list(arrangements->key_file, group_name, key, (int *)place, G_N_ELEMENTS(place));
 }
 
+/* Replaces what was saved for this set of monitors. */
+static void
+write_arrangement(
+    struct saved_display_arrangements   *arrangements,
+    const char                          *group_name,
+    const struct compositor_output_list *outputs,
+    bool                                 is_locked
+)
+{
+    g_key_file_remove_group(arrangements->key_file, group_name, NULL);
+    g_key_file_set_boolean(arrangements->key_file, group_name, locked_key, is_locked);
+
+    for (size_t i = 0; i < outputs->count; i++) {
+        remember_place(arrangements, group_name, &outputs->outputs[i]);
+    }
+}
+
 void
 saved_display_arrangements_lock(
     struct saved_display_arrangements   *arrangements,
@@ -273,12 +306,22 @@ saved_display_arrangements_lock(
         return;
     }
 
-    g_key_file_remove_group(arrangements->key_file, group_name, NULL);
-    g_key_file_set_boolean(arrangements->key_file, group_name, locked_key, TRUE);
+    write_arrangement(arrangements, group_name, outputs, true);
+}
 
-    for (size_t i = 0; i < outputs->count; i++) {
-        remember_place(arrangements, group_name, &outputs->outputs[i]);
+void
+saved_display_arrangements_remember(
+    struct saved_display_arrangements   *arrangements,
+    const struct compositor_output_list *outputs
+)
+{
+    g_autofree char *group_name = build_group_name(outputs);
+
+    if (outputs->count == 0) {
+        return;
     }
+
+    write_arrangement(arrangements, group_name, outputs, saved_display_arrangements_is_locked(arrangements, outputs));
 }
 
 void

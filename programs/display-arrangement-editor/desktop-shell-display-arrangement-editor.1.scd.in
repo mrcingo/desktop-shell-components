@@ -18,10 +18,11 @@ dropped, so the pointer crosses between screens where expected.
 *Side by side* puts every monitor in a row, left to right in their current
 order, top edges in line.
 
-*Lock arrangement* saves where the monitors are for this exact set of
-monitors; *desktop-shell-display-arrangement-keeper*(1) then puts them back
-every time they are connected. While locked, the boxes cannot be dragged;
-*Unlock* allows changes again.
+Every arrangement made here is saved for this exact set of monitors, as
+Windows saves it; *desktop-shell-display-arrangement-keeper*(1) then puts
+them back every time they are connected and after a configuration reload.
+*Lock arrangement* keeps the boxes from being dragged; *Unlock* allows
+changes again.
 
 Escape closes the window. Starting the program while it is open brings its
 window to the front. The status line's *SCREENS* block opens it.
@@ -43,7 +44,7 @@ _~/.config/desktop-shell-components/display-arrangement-editor.css_
 	Style overrides.
 
 _~/.local/state/desktop-shell-components/saved-display-arrangements.ini_
-	The locked arrangements.
+	The saved arrangements.
 
 # SEE ALSO
 
