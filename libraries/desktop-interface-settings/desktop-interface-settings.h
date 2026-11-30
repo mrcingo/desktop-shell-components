@@ -11,7 +11,14 @@
  * differ, so an unchanged theme costs no writes.
  */
 
-/* Returns false when the schema or its keys are missing. */
+/* font_name may be NULL to leave the font as it is. Returns false when the schema or its keys are missing. */
 bool desktop_interface_settings_apply(bool prefers_dark, const char *font_name);
+
+/*
+ * Puts the font back to the desktop's default, but only while it is still
+ * font_name, so a font the user chose since is kept. Returns false when
+ * the schema or its keys are missing.
+ */
+bool desktop_interface_settings_restore_default_font_if_equal(const char *font_name);
 
 #endif

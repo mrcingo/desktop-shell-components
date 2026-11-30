@@ -25,7 +25,7 @@ write_style_sheet(
 )
 {
 #if TOOLKIT_MAJOR_VERSION == 3
-    return toolkit_style_sheet_write_version_3(palette);
+    return toolkit_style_sheet_write_version_3(palette, TOOLKIT_STYLE_SHEET_SETS_ESTABLISHED_FONT);
 #else
     return toolkit_style_sheet_write_version_4(palette);
 #endif

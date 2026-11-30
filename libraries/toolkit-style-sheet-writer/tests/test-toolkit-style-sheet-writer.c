@@ -19,12 +19,27 @@ test_both_versions_use_the_palette(void)
 {
     struct theme_palette *palette = theme_palette_create_default();
 
-    g_autofree char *version_3 = toolkit_style_sheet_write_version_3(palette);
+    g_autofree char *version_3 = toolkit_style_sheet_write_version_3(palette, TOOLKIT_STYLE_SHEET_SETS_ESTABLISHED_FONT);
     g_autofree char *version_4 = toolkit_style_sheet_write_version_4(palette);
 
     assert_fully_expanded(version_3);
     assert_fully_expanded(version_4);
     g_assert_nonnull(strstr(version_3, "font-size: 10pt;"));
+    theme_palette_destroy(palette);
+}
+
+/* Programs that pick their own fonts, such as editors and terminals, keep them. */
+static void
+test_application_fonts_can_be_kept(void)
+{
+    struct theme_palette *palette = theme_palette_create_default();
+
+    g_autofree char *version_3 = toolkit_style_sheet_write_version_3(palette, TOOLKIT_STYLE_SHEET_KEEPS_APPLICATION_FONTS);
+    g_autofree char *version_4 = toolkit_style_sheet_write_version_4(palette);
+
+    assert_fully_expanded(version_3);
+    g_assert_null(strstr(version_3, "font"));
+    g_assert_null(strstr(version_4, "font"));
     theme_palette_destroy(palette);
 }
 
@@ -54,9 +69,10 @@ static const struct {
     const char *test_path;
     GTestFunc   test_function;
 } registered_tests[] = {
-    {"/toolkit-style-sheet-writer/palette",     test_both_versions_use_the_palette},
-    {"/toolkit-style-sheet-writer/colors-only", test_version_4_only_defines_colors},
-    {"/toolkit-style-sheet-writer/font-family", test_font_family_cannot_break_out },
+    {"/toolkit-style-sheet-writer/palette",           test_both_versions_use_the_palette},
+    {"/toolkit-style-sheet-writer/application-fonts", test_application_fonts_can_be_kept},
+    {"/toolkit-style-sheet-writer/colors-only",       test_version_4_only_defines_colors},
+    {"/toolkit-style-sheet-writer/font-family",       test_font_family_cannot_break_out },
 };
 
 int

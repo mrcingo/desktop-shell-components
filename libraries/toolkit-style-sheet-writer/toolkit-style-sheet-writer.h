@@ -15,8 +15,14 @@
  * Both start with no marker; the caller adds its own first line.
  */
 
-/* Free the results with g_free(). */
-char *toolkit_style_sheet_write_version_3(const struct theme_palette *palette);
+enum toolkit_style_sheet_font_choice {
+    TOOLKIT_STYLE_SHEET_KEEPS_APPLICATION_FONTS, // programs show their own fonts
+    TOOLKIT_STYLE_SHEET_SETS_ESTABLISHED_FONT,   // every widget in the palette's font
+};
+
+/* Free the results with g_free(). The GTK 4 sheet never sets a font. */
+char *
+toolkit_style_sheet_write_version_3(const struct theme_palette *palette, enum toolkit_style_sheet_font_choice font_choice);
 char *toolkit_style_sheet_write_version_4(const struct theme_palette *palette);
 
 /* The font family with only letters, digits, spaces, '-', '_' and '.', so it cannot break out of a quoted string. */

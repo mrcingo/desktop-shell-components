@@ -29,6 +29,7 @@ static const char default_recolored_icons[] = "go-home;user-home;user-desktop;us
                                               "drive-optical;media-removable;media-optical;media-flash";
 
 static const char *const color_scheme_choices[] = {"auto", "dark", "light", NULL};
+static const char *const font_choices[]         = {"applications", "bar", NULL};
 
 static const struct program_configuration_key known_keys[] = {
     {"export", "enabled"        },
@@ -39,6 +40,7 @@ static const struct program_configuration_key known_keys[] = {
     {"export", "lock-screen"    },
     {"export", "prompts"        },
     {"export", "color-scheme"   },
+    {"export", "font"           },
     {"export", "icon-theme"     },
     {"icons",  "recolored-icons"},
     {NULL,     NULL             },
@@ -107,6 +109,7 @@ read_settings(
         color_scheme_choices,
         0
     );
+    settings->font = program_configuration_file_read_choice(configuration, "export", "font", font_choices, 0);
 
     read_target_switches(settings, configuration);
 
