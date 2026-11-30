@@ -5,6 +5,7 @@ executable(
         'workspace-window-bar-main.c',
         'workspace-window-bar-panel.c',
         'workspace-window-bar-settings.c',
+        'workspace-window-bar-tab-strip.c',
     ],
     c_args: [
         '-DG_LOG_DOMAIN="workspace-window-bar"',
@@ -23,6 +24,7 @@ executable(
         single_instance_lock_dependency,
         window_context_menu_popover_dependency,
         window_label_format_dependency,
+        window_tab_strip_grouping_dependency,
     ],
     install: true,
 )

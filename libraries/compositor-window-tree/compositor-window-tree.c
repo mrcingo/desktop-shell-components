@@ -371,11 +371,17 @@ read_window_geometry(
     window->parent_layout    = read_parent_layout(window, parent_node);
 }
 
+struct window_collection {
+    GPtrArray                  *windows;
+    const char                 *workspace_name;
+    struct compositor_rectangle workspace_area;
+    JsonObject                 *parent_node; // the container whose children are being visited
+};
+
 static struct compositor_window *
 parse_window(
-    JsonObject *window_node,
-    JsonObject *parent_node,
-    const char *workspace_name
+    JsonObject                     *window_node,
+    const struct window_collection *collection
 )
 {
     struct compositor_window *window = g_new0(struct compositor_window, 1);
@@ -384,7 +390,8 @@ parse_window(
         .container_id                = tree_node_id(window_node),
         .application_name            = describe_application_name(window_node),
         .title                       = copy_string_member_or_empty(window_node, "name"),
-        .workspace_name              = g_strdup(workspace_name),
+        .workspace_name              = g_strdup(collection->workspace_name),
+        .workspace_area              = collection->workspace_area,
         .process_id                  = lookup_process_id(window_node),
         .title_bar_width             = lookup_title_bar_width(window_node),
         .content_x                   = rectangle_left_edge(window_node),
@@ -400,16 +407,10 @@ parse_window(
         .is_visible                  = typed_json_lookup_boolean_member(window_node, "visible", false),
     };
 
-    read_window_geometry(window, window_node, parent_node);
+    read_window_geometry(window, window_node, collection->parent_node);
 
     return window;
 }
-
-struct window_collection {
-    GPtrArray  *windows;
-    const char *workspace_name;
-    JsonObject *parent_node; // the container whose children are being visited
-};
 
 static void collect_windows_in_layout_order(JsonObject *tree_node, void *user_data);
 
@@ -440,7 +441,7 @@ collect_windows_in_layout_order(
         return;
     }
 
-    g_ptr_array_add(collection->windows, parse_window(tree_node, collection->parent_node, collection->workspace_name));
+    g_ptr_array_add(collection->windows, parse_window(tree_node, collection));
 }
 
 /* Tiled windows in layout order, then floating ones. */
@@ -453,6 +454,7 @@ collect_workspace_windows(
     struct window_collection collection = {
         .windows        = windows,
         .workspace_name = typed_json_lookup_string_member(workspace_node, "name"),
+        .workspace_area = read_rectangle(workspace_node, "rect"),
         .parent_node    = workspace_node,
     };
 

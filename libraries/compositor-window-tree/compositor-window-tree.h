@@ -47,6 +47,9 @@ struct compositor_window {
 
     enum compositor_container_layout parent_layout; // UNKNOWN for floating windows
 
+    /* The window's workspace less the bars, in layout pixels; known for hidden workspaces too. */
+    struct compositor_rectangle workspace_area;
+
     char *toplevel_capture_identifier; // NULL if the compositor has none
     bool  has_keyboard_focus;
 

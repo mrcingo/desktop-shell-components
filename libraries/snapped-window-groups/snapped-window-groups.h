@@ -29,6 +29,16 @@ GPtrArray *snapped_window_groups_find(const struct compositor_output *output);
 /* Adds the groups of every output with a visible workspace to groups. */
 void snapped_window_groups_find_on_every_output(const struct compositor_window_tree *tree, GPtrArray *groups);
 
+/*
+ * Adds the group of floating windows snapped side by side among windows,
+ * which all belong to one workspace, shown or hidden.
+ */
+void snapped_window_groups_find_floating_on_workspace(
+    const GPtrArray                   *windows,
+    const struct compositor_rectangle *workspace_area,
+    GPtrArray                         *groups
+);
+
 /* An empty array for the two functions above, freeing its groups with it. */
 GPtrArray *snapped_window_groups_new(void);
 

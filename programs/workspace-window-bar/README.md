@@ -5,6 +5,19 @@
 Lists the windows of the current workspace at the bottom of each output.
 Click a window to focus it; right-click it for the [window menu](../window-context-menu).
 
+Browser-like tabs for every open window, on every workspace:
+
+    [bar]
+    style = tabs
+    windows = all
+
+![Window bar as tabs](../../documentation/images/workspace-window-bar-tabs.png)
+
+Each workspace starts with its name. Windows that share the screen (tiled
+together, or snapped side by side) sit in one outlined group; a floating
+window has a dashed outline of its own. Click a tab to go to its window,
+click its x to close it.
+
 ## Settings
 
 Optional. In `~/.config/desktop-shell-components/workspace-window-bar.ini`:
@@ -21,6 +34,9 @@ Optional. In `~/.config/desktop-shell-components/workspace-window-bar.ini`:
 | `left-click`                  | `focus`, `close`, `menu`, `nothing`         | `focus`        |
 | `middle-click`                | `focus`, `close`, `menu`, `nothing`         | `close`        |
 | `right-click`                 | `focus`, `close`, `menu`, `nothing`         | `menu`         |
+| `style`                       | `buttons`, `tabs`                           | `buttons`      |
+| `windows`                     | `workspace` (the one shown), `all`          | `workspace`    |
+| `close-buttons`               | `true`, `false` (tabs only)                 | `true`         |
 | `follow-sway-bar` in `[appearance]` | `true`, `false` (use the GTK theme)   | `true`         |
 
 Apply with `swaymsg reload`.

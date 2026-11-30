@@ -54,7 +54,10 @@ changes.
 	*position* = _bottom_|_top_++
 	*height* = _auto_|_10-200_ (auto matches sway's top bar)++
 	*label* = text with *{name}* *{pid}* *{title}* *{workspace}*++
-	*left-click*, *middle-click*, *right-click* = _focus_|_close_|_menu_|_nothing_ (menu: the window menu, see *desktop-shell-window-context-menu*(1))
+	*left-click*, *middle-click*, *right-click* = _focus_|_close_|_menu_|_nothing_ (menu: the window menu, see *desktop-shell-window-context-menu*(1))++
+	*style* = _buttons_|_tabs_ (tabs: windows sharing the screen are grouped)++
+	*windows* = _workspace_|_all_ (all: every workspace, each led by its name)++
+	*close-buttons* = _true_|_false_ (an x on each tab)
 
 *[appearance]*
 	*follow-sway-bar* = _true_|_false_
@@ -75,7 +78,15 @@ Colors are the CSS variables *--theme-background-color*, *--theme-text-color*,
 
 The window has the _workspace-window-bar_ class. Each window is a button with
 the _workspace-window-bar-entry_ class, plus _focused-window_ for the focused
-one.
+one and _urgent-window_ for one asking for attention.
+
+Each workspace is a box with the _workspace-window-bar-workspace_ class, plus
+_shown-workspace_ when a monitor shows it, led by a label with the
+_workspace-window-bar-workspace-name_ class. With *style = tabs*, windows sit in
+boxes with the _workspace-window-bar-group_ class plus one of _tiled-together_,
+_snapped-together_, _tiled-alone_ or _floating-alone_. Each tab is a box with
+the _workspace-window-bar-tab_ class; its close button has the
+_workspace-window-bar-close-button_ class.
 
 # SEE ALSO
 

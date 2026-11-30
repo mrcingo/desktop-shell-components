@@ -24,3 +24,76 @@ button.workspace-window-bar-entry.focused-window {
     background-color: var(--theme-accent-color);
     color:            var(--theme-accent-text-color);
 }
+
+/*
+ * style = tabs: browser-like tabs. Windows sharing a screen (tiled together,
+ * or snapped side by side) sit in one outlined group; floating windows stand
+ * apart with a dashed outline. With windows = all, each workspace starts
+ * with its name.
+ */
+
+box.workspace-window-bar-workspace {
+    margin-right: 8px;
+}
+
+label.workspace-window-bar-workspace-name {
+    padding: 0 6px;
+    color:   var(--theme-secondary-text-color);
+}
+
+box.workspace-window-bar-workspace.shown-workspace > label.workspace-window-bar-workspace-name {
+    color: var(--theme-text-color);
+}
+
+box.workspace-window-bar-group {
+    margin:        1px 3px;
+    border:        1px solid transparent;
+    border-radius: 6px;
+}
+
+box.workspace-window-bar-group.tiled-together,
+box.workspace-window-bar-group.snapped-together {
+    border-color: var(--theme-border-color);
+}
+
+box.workspace-window-bar-group.floating-alone {
+    border:       1px dashed var(--theme-border-color);
+}
+
+box.workspace-window-bar-tab {
+    padding:       0 4px 0 8px;
+    border-radius: 5px;
+    color:         var(--theme-secondary-text-color);
+}
+
+box.workspace-window-bar-tab:hover {
+    background-color: var(--theme-border-color);
+    color:            var(--theme-text-color);
+}
+
+box.workspace-window-bar-tab.focused-window {
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+box.workspace-window-bar-tab.urgent-window,
+button.workspace-window-bar-entry.urgent-window {
+    background-color: var(--theme-urgent-color);
+    color:            var(--theme-text-color);
+}
+
+button.workspace-window-bar-close-button {
+    min-height:       0;
+    min-width:        0;
+    margin-left:      4px;
+    padding:          0 2px;
+    border:           none;
+    background:       none;
+    box-shadow:       none;
+    color:            inherit;
+    opacity:          0.6;
+}
+
+button.workspace-window-bar-close-button:hover {
+    opacity: 1;
+}

@@ -27,6 +27,7 @@ Each library does one job. A library only uses the ones above it.
 | `window-snap-keyboard-steps`      | Windows-like snapping with the arrow keys, step by step          |
 | `floating-window-arrangement`     | Fit new windows, cascade them, bring back windows off screen     |
 | `snapped-window-groups`           | Windows sharing a screen side by side, for one Alt+Tab entry     |
+| `window-tab-strip-grouping`       | Windows as browser-like tabs: grouped when they share a screen   |
 | `notification-request`            | Check and clean a notification another program sent             |
 | `notification-store`              | Recent notifications: IDs, replacement, unread                   |
 | `notification-sound-player`       | Play a notification sound without blocking, at most so often     |

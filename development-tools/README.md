@@ -26,6 +26,10 @@ nothing), or preview it with made-up networks:
     meson compile -C build network-connection-chooser-widget-preview
     development-tools/preview-network-chooser-in-headless-compositor.sh build SCREENSHOT [list|wrong-password|failed|off]
 
+Preview the window bar as tabs listing every workspace:
+
+    development-tools/preview-window-tab-bar-in-headless-compositor.sh build SCREENSHOT
+
 Retake the README images:
 
     meson compile -C build send-virtual-key-presses login-form-widget-preview network-connection-chooser-widget-preview

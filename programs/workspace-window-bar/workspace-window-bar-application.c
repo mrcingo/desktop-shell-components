@@ -26,10 +26,7 @@ show_current_windows(
     struct workspace_window_bar_panel       *panel
 )
 {
-    const struct compositor_window_tree *tree        = compositor_state_tracker_get_window_tree(bar->compositor_state);
-    const char                          *output_name = workspace_window_bar_panel_get_output_name(panel);
-
-    workspace_window_bar_panel_show_windows(panel, compositor_window_tree_find_output_by_name(tree, output_name));
+    workspace_window_bar_panel_show_windows(panel, compositor_state_tracker_get_window_tree(bar->compositor_state));
 }
 
 /* Where a click on a window entry happened, for actions that open a menu. */
@@ -106,8 +103,20 @@ handle_window_clicked(
     perform_click_action(bar, bar->settings->click_actions[mouse_button], &click);
 }
 
+static void
+handle_window_close_clicked(
+    void   *user_data,
+    int64_t container_id
+)
+{
+    struct workspace_window_bar_application *bar = user_data;
+
+    compositor_state_tracker_close_window(bar->compositor_state, container_id);
+}
+
 static const struct workspace_window_bar_panel_handler panel_handler = {
-    .handle_window_clicked = handle_window_clicked,
+    .handle_window_clicked       = handle_window_clicked,
+    .handle_window_close_clicked = handle_window_close_clicked,
 };
 
 static void *

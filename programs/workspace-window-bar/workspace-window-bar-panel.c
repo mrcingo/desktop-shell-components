@@ -1,8 +1,14 @@
 #include "workspace-window-bar-panel.h"
 #include "layer-shell-window.h"
 #include "window-label-format.h"
+#include "workspace-window-bar-tab-strip.h"
 
 static const char container_id_data_key[] = "workspace-window-bar-container-id";
+
+enum {
+    MINIMUM_TAB_LABEL_CHARACTERS = 4,
+    MAXIMUM_TAB_LABEL_CHARACTERS = 24,
+};
 
 struct workspace_window_bar_panel {
     const struct workspace_window_bar_panel_handler *handler;
@@ -95,20 +101,25 @@ listen_to_every_mouse_button(
 
 static void
 style_window_entry(
-    GtkWidget                      *entry_button,
-    const struct compositor_window *window
+    GtkWidget                      *entry_widget,
+    const struct compositor_window *window,
+    const char                     *entry_class_name
 )
 {
-    gtk_widget_set_focusable(entry_button, FALSE);
-    gtk_widget_add_css_class(entry_button, "workspace-window-bar-entry");
+    gtk_widget_set_focusable(entry_widget, FALSE);
+    gtk_widget_add_css_class(entry_widget, entry_class_name);
 
     if (window->has_keyboard_focus) {
-        gtk_widget_add_css_class(entry_button, "focused-window");
+        gtk_widget_add_css_class(entry_widget, "focused-window");
+    }
+
+    if (window->is_urgent) {
+        gtk_widget_add_css_class(entry_widget, "urgent-window");
     }
 }
 
 static GtkWidget *
-create_window_entry(
+create_window_button(
     struct workspace_window_bar_panel *panel,
     const struct compositor_window    *window
 )
@@ -119,9 +130,102 @@ create_window_entry(
 
     remember_container_id(entry_button, window->container_id);
     listen_to_every_mouse_button(panel, entry_button);
-    style_window_entry(entry_button, window);
+    style_window_entry(entry_button, window, "workspace-window-bar-entry");
 
     return entry_button;
+}
+
+static void
+handle_close_button_clicked(
+    GtkButton *close_button,
+    void      *user_data
+)
+{
+    struct workspace_window_bar_panel *panel        = user_data;
+    int64_t                           *container_id = g_object_get_data(G_OBJECT(close_button), container_id_data_key);
+
+    panel->handler->handle_window_close_clicked(panel->user_data, *container_id);
+}
+
+static GtkWidget *
+create_close_button(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_window    *window
+)
+{
+    GtkWidget *close_button = gtk_button_new_from_icon_name("window-close-symbolic");
+
+    gtk_widget_set_focusable(close_button, FALSE);
+    gtk_widget_add_css_class(close_button, "workspace-window-bar-close-button");
+    remember_container_id(close_button, window->container_id);
+    g_signal_connect(close_button, "clicked", G_CALLBACK(handle_close_button_clicked), panel);
+
+    return close_button;
+}
+
+/* Tabs shrink, as a browser's do, instead of pushing the bar past the monitor. */
+static GtkWidget *
+create_tab_label(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_window    *window
+)
+{
+    g_autofree char *entry_label = format_entry_label(panel, window);
+
+    GtkWidget *tab_label = gtk_label_new(entry_label);
+
+    gtk_label_set_ellipsize(GTK_LABEL(tab_label), PANGO_ELLIPSIZE_END);
+    gtk_label_set_width_chars(GTK_LABEL(tab_label), MINIMUM_TAB_LABEL_CHARACTERS);
+    gtk_label_set_max_width_chars(GTK_LABEL(tab_label), MAXIMUM_TAB_LABEL_CHARACTERS);
+
+    return tab_label;
+}
+
+static GtkWidget *
+create_tab_contents(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_window    *window
+)
+{
+    GtkWidget *window_tab = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+
+    gtk_box_append(GTK_BOX(window_tab), create_tab_label(panel, window));
+
+    if (panel->settings->shows_close_buttons) {
+        gtk_box_append(GTK_BOX(window_tab), create_close_button(panel, window));
+    }
+
+    return window_tab;
+}
+
+static GtkWidget *
+create_window_tab(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_window    *window
+)
+{
+    GtkWidget *window_tab = create_tab_contents(panel, window);
+
+    remember_container_id(window_tab, window->container_id);
+    listen_to_every_mouse_button(panel, window_tab);
+    style_window_entry(window_tab, window, "workspace-window-bar-tab");
+
+    return window_tab;
+}
+
+static GtkWidget *
+create_window_entry(
+    void                           *user_data,
+    const struct compositor_window *window
+)
+{
+    struct workspace_window_bar_panel *panel = user_data;
+
+    if (panel->settings->shows_tabs) {
+        return create_window_tab(panel, window);
+    }
+
+    return create_window_button(panel, window);
 }
 
 static void
@@ -185,30 +289,57 @@ append_window_state(
 
     g_string_append_printf(
         state,
-        "%" G_GINT64_FORMAT ":%d:%s\n",
+        "%" G_GINT64_FORMAT ":%d:%d:%s\n",
         window->container_id,
         window->has_keyboard_focus,
+        window->is_urgent,
         entry_label
     );
+}
+
+static void
+append_group_state(
+    struct workspace_window_bar_panel *panel,
+    GString                           *state,
+    const struct window_tab_group     *group
+)
+{
+    g_string_append_printf(state, "group:%d\n", (int)group->arrangement);
+
+    for (guint i = 0; i < group->windows->len; i++) {
+        append_window_state(panel, state, g_ptr_array_index(group->windows, i));
+    }
+}
+
+static void
+append_workspace_state(
+    struct workspace_window_bar_panel *panel,
+    GString                           *state,
+    const struct window_tab_workspace *workspace
+)
+{
+    g_string_append_printf(state, "workspace:%d:%s\n", workspace->is_shown, workspace->workspace_name);
+
+    for (guint i = 0; i < workspace->groups->len; i++) {
+        append_group_state(panel, state, g_ptr_array_index(workspace->groups, i));
+    }
 }
 
 /* Everything the panel draws, in one string, so an unchanged state skips the rebuild. */
 static char *
 describe_shown_state(
     struct workspace_window_bar_panel *panel,
-    const struct compositor_output    *output
+    const struct compositor_output    *output,
+    struct window_tab_strip           *strip
 )
 {
-    if (output == NULL) {
-        return g_strdup("");
-    }
-
-    GString *state = g_string_new(NULL);
+    GString   *state      = g_string_new(NULL);
+    GPtrArray *workspaces = window_tab_strip_grouping_get_workspaces(strip);
 
     g_string_append_printf(state, "%d\n", output->space_reserved_above_workspace);
 
-    for (guint i = 0; i < output->windows_on_visible_workspace->len; i++) {
-        append_window_state(panel, state, g_ptr_array_index(output->windows_on_visible_workspace, i));
+    for (guint i = 0; i < workspaces->len; i++) {
+        append_workspace_state(panel, state, g_ptr_array_index(workspaces, i));
     }
 
     return g_string_free(state, FALSE);
@@ -217,43 +348,97 @@ describe_shown_state(
 static void
 rebuild_entries(
     struct workspace_window_bar_panel *panel,
-    const struct compositor_output    *output
+    const struct compositor_output    *output,
+    struct window_tab_strip           *strip
 )
 {
+    const struct workspace_window_bar_tab_strip_layout layout = {
+        .create_window_entry   = create_window_entry,
+        .user_data             = panel,
+        .shows_workspace_names = panel->settings->lists_every_workspace,
+        .joins_groups          = panel->settings->shows_tabs,
+    };
+
     remove_all_entries(panel);
-
-    if (output == NULL) {
-        return;
-    }
-
     apply_panel_height(panel, output->space_reserved_above_workspace);
-
-    for (guint i = 0; i < output->windows_on_visible_workspace->len; i++) {
-        gtk_box_append(
-            GTK_BOX(panel->entry_row),
-            create_window_entry(panel, g_ptr_array_index(output->windows_on_visible_workspace, i))
-        );
-    }
+    workspace_window_bar_tab_strip_fill(panel->entry_row, strip, &layout);
 }
 
-void
-workspace_window_bar_panel_show_windows(
+/* Takes ownership of new_state. */
+static bool
+replace_shown_state(
     struct workspace_window_bar_panel *panel,
-    const struct compositor_output    *output
+    char                              *new_state
 )
 {
-    char *new_state = describe_shown_state(panel, output);
-
     if (g_strcmp0(new_state, panel->shown_state) == 0) {
         g_free(new_state);
-        return; // most tree updates change nothing this panel shows
+        return false; // most tree updates change nothing this panel shows
     }
 
     g_free(panel->shown_state);
 
     panel->shown_state = new_state;
 
-    rebuild_entries(panel, output);
+    return true;
+}
+
+static void
+show_nothing(
+    struct workspace_window_bar_panel *panel
+)
+{
+    if (replace_shown_state(panel, g_strdup(""))) {
+        remove_all_entries(panel);
+    }
+}
+
+static void
+show_strip(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_output    *output,
+    struct window_tab_strip           *strip
+)
+{
+    if (replace_shown_state(panel, describe_shown_state(panel, output, strip))) {
+        rebuild_entries(panel, output, strip);
+    }
+}
+
+static struct window_tab_strip *
+arrange_listed_windows(
+    struct workspace_window_bar_panel   *panel,
+    const struct compositor_window_tree *tree,
+    const struct compositor_output      *output
+)
+{
+    if (panel->settings->lists_every_workspace) {
+        return window_tab_strip_grouping_arrange(tree, NULL);
+    }
+
+    return window_tab_strip_grouping_arrange(tree, output);
+}
+
+void
+workspace_window_bar_panel_show_windows(
+    struct workspace_window_bar_panel   *panel,
+    const struct compositor_window_tree *tree
+)
+{
+    const struct compositor_output *output = compositor_window_tree_find_output_by_name(
+        tree,
+        workspace_window_bar_panel_get_output_name(panel)
+    );
+
+    if (output == NULL) {
+        show_nothing(panel);
+        return;
+    }
+
+    struct window_tab_strip *strip = arrange_listed_windows(panel, tree, output);
+
+    show_strip(panel, output, strip);
+    window_tab_strip_grouping_destroy(strip);
 }
 
 const char *

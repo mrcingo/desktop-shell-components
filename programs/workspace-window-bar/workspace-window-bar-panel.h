@@ -10,7 +10,8 @@
 
 /*
  * The bar along one edge of one monitor, listing the windows of the
- * workspace shown there. The focused window is highlighted.
+ * workspace shown there, or of every workspace, as buttons or as tabs.
+ * The focused window is highlighted.
  */
 
 struct workspace_window_bar_panel_handler {
@@ -25,6 +26,9 @@ struct workspace_window_bar_panel_handler {
         GtkWidget          *menu_parent,
         const GdkRectangle *menu_position
     );
+
+    /* The close button of a tab was clicked. */
+    void (*handle_window_close_clicked)(void *user_data, int64_t container_id);
 };
 
 struct workspace_window_bar_panel;
@@ -43,7 +47,8 @@ void workspace_window_bar_panel_destroy(struct workspace_window_bar_panel *panel
 /* The connector name of the panel's monitor, such as eDP-1. */
 const char *workspace_window_bar_panel_get_output_name(struct workspace_window_bar_panel *panel);
 
-/* output is NULL while the compositor does not know the monitor. */
-void workspace_window_bar_panel_show_windows(struct workspace_window_bar_panel *panel, const struct compositor_output *output);
+/* Shows nothing while the compositor does not know the panel's monitor. */
+void
+workspace_window_bar_panel_show_windows(struct workspace_window_bar_panel *panel, const struct compositor_window_tree *tree);
 
 #endif
