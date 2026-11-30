@@ -4,6 +4,13 @@ Receives every notification, such as Slack's, plays a sound and tells the
 status bar, which shows how many are unread and the latest one. Click it
 there to jump to the sender's window. Nothing pops up.
 
+Being in the application counts as reading: a notification from the
+window you are using arrives already read and makes no sound, and
+switching to an application marks its notifications read. The window is
+found from the sending process (or its terminal), else by the
+application's name. A browser counts as one application, so switching to
+it reads every site's notifications.
+
 Sounds: if the application names its own sound, that one plays. If the
 application plays its own sound (it sets `suppress-sound`, as Slack does),
 nothing more plays. Otherwise a short chime plays, and a more insistent one
@@ -31,6 +38,8 @@ Optional. In `~/.config/desktop-shell-components/notification-daemon.ini`:
 | `size` in `[history]`              | notifications kept                             | `100`                       |
 | `on-at-start` in `[do-not-disturb]` | `true`, `false`                               | `false`                     |
 | `critical-sounds` in `[do-not-disturb]` | `true`, `false`                           | `true`                      |
+| `while-in-application` in `[read]` | `true`, `false`                               | `true`                      |
+| `on-switching-to-application` in `[read]` | `true`, `false`                        | `true`                      |
 
 Per application, in a `[app:NAME]` section (the name or desktop entry, any
 case): `play-sound`, `urgency` (`low`, `normal`, `critical`), `timeout`

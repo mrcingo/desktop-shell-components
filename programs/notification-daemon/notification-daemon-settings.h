@@ -28,6 +28,11 @@ struct notification_daemon_settings {
     bool starts_in_do_not_disturb;
     bool critical_sounds_during_do_not_disturb;
 
+    /* A notification from the application in use arrives read and silent. */
+    bool reads_while_in_application;
+    /* Switching to an application marks its notifications read. */
+    bool reads_on_switching_to_application;
+
     struct notification_rules *rules;
 };
 

@@ -107,6 +107,23 @@ test_unread_counting(
     g_assert_cmpuint(newly_read->len + notification_store_count_unread(fixture->store), ==, 2);
 }
 
+static void
+test_unread_listing(
+    struct store_fixture *fixture,
+    gconstpointer         maximum_count
+)
+{
+    g_autoptr(GPtrArray) unread = g_ptr_array_new_with_free_func((GDestroyNotify)notification_request_unref);
+
+    uint32_t first = add(fixture->store, "a", NULL, 0, fixture->removed);
+
+    add(fixture->store, "b", NULL, 0, fixture->removed);
+    notification_store_find(fixture->store, first)->is_unread = false;
+    notification_store_list_unread(fixture->store, unread);
+    g_assert_cmpuint(unread->len, ==, 1);
+    g_assert_cmpstr(((struct notification_request *)g_ptr_array_index(unread, 0))->summary, ==, "b");
+}
+
 typedef void (*store_test)(struct store_fixture *fixture, gconstpointer maximum_count);
 
 static const struct {
@@ -114,9 +131,10 @@ static const struct {
     store_test  test_function;
     guint       maximum_count;
 } registered_tests[] = {
-    {"/notification-store/ids",    test_ids_and_replacement,                   10},
-    {"/notification-store/tags",   test_tags_replace_and_maximum_drops_oldest, 2 },
-    {"/notification-store/unread", test_unread_counting,                       10},
+    {"/notification-store/ids",            test_ids_and_replacement,                   10},
+    {"/notification-store/tags",           test_tags_replace_and_maximum_drops_oldest, 2 },
+    {"/notification-store/unread",         test_unread_counting,                       10},
+    {"/notification-store/unread-listing", test_unread_listing,                        10},
 };
 
 int

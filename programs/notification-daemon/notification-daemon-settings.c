@@ -4,23 +4,25 @@
 #include "program-configuration-file.h"
 
 static const struct program_configuration_key known_keys[] = {
-    {"sound",          "play-sound"      },
-    {"sound",          "volume"          },
-    {"sound",          "minimum-interval"},
-    {"sound",          "player"          },
-    {"sound",          "file"            },
-    {"sound",          "critical-file"   },
-    {"timeouts",       "low"             },
-    {"timeouts",       "normal"          },
-    {"timeouts",       "critical"        },
-    {"history",        "size"            },
-    {"do-not-disturb", "on-at-start"     },
-    {"do-not-disturb", "critical-sounds" },
-    {"app:*",          "play-sound"      },
-    {"app:*",          "urgency"         },
-    {"app:*",          "timeout"         },
-    {"app:*",          "ignore"          },
-    {NULL,             NULL              },
+    {"sound",          "play-sound"                 },
+    {"sound",          "volume"                     },
+    {"sound",          "minimum-interval"           },
+    {"sound",          "player"                     },
+    {"sound",          "file"                       },
+    {"sound",          "critical-file"              },
+    {"timeouts",       "low"                        },
+    {"timeouts",       "normal"                     },
+    {"timeouts",       "critical"                   },
+    {"history",        "size"                       },
+    {"do-not-disturb", "on-at-start"                },
+    {"do-not-disturb", "critical-sounds"            },
+    {"read",           "while-in-application"       },
+    {"read",           "on-switching-to-application"},
+    {"app:*",          "play-sound"                 },
+    {"app:*",          "urgency"                    },
+    {"app:*",          "timeout"                    },
+    {"app:*",          "ignore"                     },
+    {NULL,             NULL                         },
 };
 
 /* Seconds after which a notification counts as expired, by urgency; critical ones never expire. */
@@ -141,6 +143,26 @@ read_other_settings(
 }
 
 static void
+read_reading_settings(
+    struct notification_daemon_settings *settings,
+    struct program_configuration_file   *configuration
+)
+{
+    settings->reads_while_in_application = program_configuration_file_read_boolean(
+        configuration,
+        "read",
+        "while-in-application",
+        true
+    );
+    settings->reads_on_switching_to_application = program_configuration_file_read_boolean(
+        configuration,
+        "read",
+        "on-switching-to-application",
+        true
+    );
+}
+
+static void
 read_all_settings(
     struct notification_daemon_settings *settings,
     struct program_configuration_file   *configuration,
@@ -151,6 +173,7 @@ read_all_settings(
     read_sound_settings(settings, configuration, data_directory);
     read_timeouts(settings, configuration);
     read_other_settings(settings, configuration);
+    read_reading_settings(settings, configuration);
 }
 
 struct notification_daemon_settings *
