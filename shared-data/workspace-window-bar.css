@@ -4,7 +4,8 @@ window.workspace-window-bar {
     background-color: var(--theme-background-color);
 }
 
-button.workspace-window-bar-entry {
+button.workspace-window-bar-entry,
+box.workspace-window-bar-tab {
     min-height:       0;
     margin:           0;
     padding:          0 5px;
@@ -13,31 +14,39 @@ button.workspace-window-bar-entry {
     color:            var(--theme-secondary-text-color);
 }
 
-button.workspace-window-bar-entry:hover {
+button.workspace-window-bar-entry:hover,
+box.workspace-window-bar-tab:hover {
     border-color:     var(--theme-border-color);
     background-color: var(--theme-border-color);
     color:            var(--theme-text-color);
 }
 
-button.workspace-window-bar-entry.focused-window {
+button.workspace-window-bar-entry.focused-window,
+box.workspace-window-bar-tab.focused-window {
     border-color:     var(--theme-accent-color);
     background-color: var(--theme-accent-color);
     color:            var(--theme-accent-text-color);
 }
 
+button.workspace-window-bar-entry.urgent-window,
+box.workspace-window-bar-tab.urgent-window {
+    border-color:     var(--theme-urgent-color);
+    background-color: var(--theme-urgent-color);
+    color:            var(--theme-text-color);
+}
+
 /*
- * style = tabs: browser-like tabs. Windows sharing a screen (tiled together,
- * or snapped side by side) sit in one outlined group; floating windows stand
- * apart with a dashed outline. With windows = all, each workspace starts
- * with its name.
+ * style = tabs: each tab looks like the buttons above. Windows that share
+ * the screen sit side by side; a gap separates them from other windows.
+ * With windows = all, each workspace starts with its name.
  */
 
-box.workspace-window-bar-workspace {
-    margin-right: 8px;
+box.workspace-window-bar-group {
+    margin-right: 6px;
 }
 
 label.workspace-window-bar-workspace-name {
-    padding: 0 6px;
+    padding: 0 5px;
     color:   var(--theme-secondary-text-color);
 }
 
@@ -45,55 +54,13 @@ box.workspace-window-bar-workspace.shown-workspace > label.workspace-window-bar-
     color: var(--theme-text-color);
 }
 
-box.workspace-window-bar-group {
-    margin:        1px 3px;
-    border:        1px solid transparent;
-    border-radius: 6px;
-}
-
-box.workspace-window-bar-group.tiled-together,
-box.workspace-window-bar-group.snapped-together {
-    border-color: var(--theme-border-color);
-}
-
-box.workspace-window-bar-group.floating-alone {
-    border:       1px dashed var(--theme-border-color);
-}
-
-box.workspace-window-bar-tab {
-    padding:       0 4px 0 8px;
-    border-radius: 5px;
-    color:         var(--theme-secondary-text-color);
-}
-
-box.workspace-window-bar-tab:hover {
-    background-color: var(--theme-border-color);
-    color:            var(--theme-text-color);
-}
-
-box.workspace-window-bar-tab.focused-window {
-    background-color: var(--theme-accent-color);
-    color:            var(--theme-accent-text-color);
-}
-
-box.workspace-window-bar-tab.urgent-window,
-button.workspace-window-bar-entry.urgent-window {
-    background-color: var(--theme-urgent-color);
-    color:            var(--theme-text-color);
-}
-
 button.workspace-window-bar-close-button {
-    min-height:       0;
-    min-width:        0;
-    margin-left:      4px;
-    padding:          0 2px;
-    border:           none;
-    background:       none;
-    box-shadow:       none;
-    color:            inherit;
-    opacity:          0.6;
-}
-
-button.workspace-window-bar-close-button:hover {
-    opacity: 1;
+    min-height:  0;
+    min-width:   0;
+    margin:      0 0 0 4px;
+    padding:     0;
+    border:      none;
+    background:  none;
+    box-shadow:  none;
+    color:       inherit;
 }

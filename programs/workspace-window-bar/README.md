@@ -13,10 +13,10 @@ Browser-like tabs for every open window, on every workspace:
 
 ![Window bar as tabs](../../documentation/images/workspace-window-bar-tabs.png)
 
-Each workspace starts with its name. Windows that share the screen (tiled
-together, or snapped side by side) sit in one outlined group; a floating
-window has a dashed outline of its own. Click a tab to go to its window,
-click its x to close it.
+Tabs look like the bar's buttons. Each workspace starts with its name.
+Windows that share the screen (tiled together, or snapped side by side) sit
+next to each other; a gap separates them from other windows. Click a tab to
+go to its window, click its x to close it.
 
 ## Settings
 
