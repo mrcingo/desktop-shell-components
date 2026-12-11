@@ -42,6 +42,10 @@ Optional. In `~/.config/desktop-shell-components/workspace-window-bar.ini`:
 | `windows`                     | `workspace` (the one shown), `all`          | `workspace`    |
 | `close-buttons`               | `true`, `false` (an x on each tab)          | `false`        |
 | `order`                       | `opened` (never moves), `workspace`         | `opened`       |
+| `titled-windows`              | `list`, `leave-out` (title bar on screen)   | `list`         |
+| `when-empty`                  | `show`, `hide` (no space while empty)       | `show`         |
+| `strip` in `[fullscreen]`     | `true` (name a fullscreen window at the top), `false` | `false` |
+| `label` in `[fullscreen]`     | as `label`                                  | `{title} ({pid})` |
 | `follow-sway-bar` in `[appearance]` | `true`, `false` (use the GTK theme)   | `true`         |
 
 Apply with `swaymsg reload`.

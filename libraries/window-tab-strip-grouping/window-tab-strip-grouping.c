@@ -230,7 +230,7 @@ mark_lone_tiled_windows(
 }
 
 static const GPtrArray *
-choose_listed_windows(
+choose_candidate_windows(
     const struct compositor_window_tree *tree,
     const struct compositor_output      *output
 )
@@ -240,6 +240,41 @@ choose_listed_windows(
     }
 
     return output->windows_on_visible_workspace;
+}
+
+static bool
+is_listed(
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection,
+    const struct compositor_window          *window
+)
+{
+    if (!selection->leaves_out_titled_windows) {
+        return true;
+    }
+
+    return !compositor_window_tree_shows_title_bar(tree, window);
+}
+
+/* A new array borrowing the windows; free it with g_ptr_array_unref(). */
+static GPtrArray *
+collect_listed_windows(
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection
+)
+{
+    const GPtrArray *candidates = choose_candidate_windows(tree, selection->output);
+    GPtrArray       *listed     = g_ptr_array_new();
+
+    for (guint i = 0; i < candidates->len; i++) {
+        const struct compositor_window *window = g_ptr_array_index(candidates, i);
+
+        if (is_listed(tree, selection, window)) {
+            g_ptr_array_add(listed, (void *)window);
+        }
+    }
+
+    return listed;
 }
 
 static void
@@ -306,12 +341,13 @@ create_empty_strip(
 
 struct window_tab_strip *
 window_tab_strip_grouping_arrange(
-    const struct compositor_window_tree *tree,
-    const struct compositor_output      *output
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection
 )
 {
-    const GPtrArray         *windows = choose_listed_windows(tree, output);
-    struct window_tab_strip *strip   = create_empty_strip(windows);
+    g_autoptr(GPtrArray) windows = collect_listed_windows(tree, selection);
+
+    struct window_tab_strip *strip = create_empty_strip(windows);
 
     for (guint i = 0; i < windows->len; i++) {
         place_window(strip, tree, g_ptr_array_index(windows, i));
@@ -365,13 +401,14 @@ add_unnamed_workspace(
 
 struct window_tab_strip *
 window_tab_strip_grouping_list_as_opened(
-    const struct compositor_window_tree *tree,
-    const struct compositor_output      *output
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection
 )
 {
-    const GPtrArray         *windows = choose_listed_windows(tree, output);
-    struct window_tab_strip *strip   = create_strip_without_groups();
-    struct window_tab_group *group   = add_group(add_unnamed_workspace(strip), WINDOW_TAB_ARRANGEMENT_AS_OPENED, NULL);
+    g_autoptr(GPtrArray) windows = collect_listed_windows(tree, selection);
+
+    struct window_tab_strip *strip = create_strip_without_groups();
+    struct window_tab_group *group = add_group(add_unnamed_workspace(strip), WINDOW_TAB_ARRANGEMENT_AS_OPENED, NULL);
 
     g_ptr_array_extend(group->windows, (GPtrArray *)windows, NULL, NULL);
     g_ptr_array_sort(group->windows, compare_opening_order);

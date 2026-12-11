@@ -27,6 +27,7 @@ Optional. In `~/.config/desktop-shell-components/window-title-format.ini`:
 | `format`        | `{title}` `{pid}` `{name}` `{workspace}`, sway's `%app_id` ... | `{title} <span alpha='60%'>({pid})</span>` |
 | `title-length`  | most characters of `{title}`; `0` for no limit                | `60`                                       |
 | `fit-title-bar` | `true` (shorten to fit the title bar), `false`                | `true`                                     |
+| `every-window`  | `true` (also windows that draw their own title bar), `false`  | `true`                                     |
 
 The format may use `"` or `'`, not both. Fitting uses the font and
 `titlebar_padding` from your main sway configuration file. Apply with `swaymsg reload`.

@@ -55,7 +55,8 @@ changes.
 	*format* = text with *{title}* *{pid}* *{name}* *{workspace}*, plus sway's
 	*%title* *%app_id* *%class* *%instance* *%shell*, which are never shortened++
 	*title-length* = _0-10000_ (most characters of {title}; 0 for no limit)++
-	*fit-title-bar* = _true_|_false_
+	*fit-title-bar* = _true_|_false_++
+	*every-window* = _true_|_false_ (give a title bar to windows that draw their own)
 
 The format may contain *"* or *'*, but not both, and must not end in a
 backslash; otherwise the default is used.

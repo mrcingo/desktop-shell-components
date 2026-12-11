@@ -37,12 +37,17 @@ struct window_tab_workspace {
 
 struct window_tab_strip;
 
-/*
- * The windows of output's visible workspace, or of every workspace when
- * output is NULL. The strip borrows from tree, which must outlive it.
- */
-struct window_tab_strip *
-window_tab_strip_grouping_arrange(const struct compositor_window_tree *tree, const struct compositor_output *output);
+/* Which windows a strip lists. */
+struct window_tab_strip_selection {
+    const struct compositor_output *output;                    // its visible workspace; NULL for every workspace
+    bool                            leaves_out_titled_windows; // windows whose title bar is on screen name themselves
+};
+
+/* The selected windows. The strip borrows from tree, which must outlive it. */
+struct window_tab_strip *window_tab_strip_grouping_arrange(
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection
+);
 
 /*
  * The same windows in the order they were opened, which never changes as
@@ -50,8 +55,10 @@ window_tab_strip_grouping_arrange(const struct compositor_window_tree *tree, con
  * with one AS_OPENED group. sway numbers windows as it creates them, so
  * their container IDs give that order.
  */
-struct window_tab_strip *
-window_tab_strip_grouping_list_as_opened(const struct compositor_window_tree *tree, const struct compositor_output *output);
+struct window_tab_strip *window_tab_strip_grouping_list_as_opened(
+    const struct compositor_window_tree     *tree,
+    const struct window_tab_strip_selection *selection
+);
 
 void window_tab_strip_grouping_destroy(struct window_tab_strip *strip);
 

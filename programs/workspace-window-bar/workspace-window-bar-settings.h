@@ -25,10 +25,14 @@ struct workspace_window_bar_settings {
     int   height;       // 0 matches sway's top bar
     char *label_format; // see window-label-format.h
     bool  follows_sway_bar;
-    bool  lists_every_workspace; // otherwise only the workspace shown on the bar's monitor
-    bool  shows_tabs;            // browser-like tabs, grouped by shared screen; otherwise buttons
-    bool  shows_close_buttons;   // on each tab
-    bool  keeps_opening_order;   // windows never move; otherwise grouped by workspace and shared screen
+    bool  lists_every_workspace;     // otherwise only the workspace shown on the bar's monitor
+    bool  shows_tabs;                // browser-like tabs, grouped by shared screen; otherwise buttons
+    bool  shows_close_buttons;       // on each tab
+    bool  keeps_opening_order;       // windows never move; otherwise grouped by workspace and shared screen
+    bool  leaves_out_titled_windows; // windows whose title bar is on screen name themselves already
+    bool  hides_when_empty;          // the bar takes no space while it lists no window
+    bool  shows_fullscreen_strip;    // a fullscreen window, which has no title bar, is named in a strip at the top
+    char *fullscreen_label_format;   // see window-label-format.h
 
     enum workspace_window_bar_click_action click_actions[WORKSPACE_WINDOW_BAR_MOUSE_BUTTON_COUNT];
 };

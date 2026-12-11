@@ -218,15 +218,45 @@ handle_sway_bar_appearance(
     }
 }
 
+static bool
+labels_show_window_titles(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (window_label_format_uses_title(settings->label_format)) {
+        return true;
+    }
+
+    if (!settings->shows_fullscreen_strip) {
+        return false;
+    }
+
+    return window_label_format_uses_title(settings->fullscreen_label_format);
+}
+
+/* Fullscreen windows get the strip and lose their title bar, which titled-windows looks at. */
+static bool
+follows_fullscreen_windows(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (settings->shows_fullscreen_strip) {
+        return true;
+    }
+
+    return settings->leaves_out_titled_windows;
+}
+
 /* Settings decide what the tracker must follow and how the panels look. */
 static void
 apply_settings(
     struct workspace_window_bar_application *bar
 )
 {
-    bool labels_show_titles = window_label_format_uses_title(bar->settings->label_format);
+    bool labels_show_titles = labels_show_window_titles(bar->settings);
 
     compositor_state_tracker_follow_title_changes(bar->compositor_state, labels_show_titles);
+    compositor_state_tracker_follow_fullscreen_changes(bar->compositor_state, follows_fullscreen_windows(bar->settings));
     compositor_matched_appearance_refresh(bar->appearance, bar->settings->follows_sway_bar);
     compositor_bar_appearance_request(
         compositor_state_tracker_get_ipc_client(bar->compositor_state),

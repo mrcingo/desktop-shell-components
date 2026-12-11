@@ -1,6 +1,8 @@
 #include "workspace-window-bar-panel.h"
+#include "innermost-edge-panel-space.h"
 #include "layer-shell-window.h"
 #include "window-label-format.h"
+#include "workspace-window-bar-fullscreen-strip.h"
 #include "workspace-window-bar-tab-strip.h"
 
 static const char container_id_data_key[] = "workspace-window-bar-container-id";
@@ -16,6 +18,8 @@ struct workspace_window_bar_panel {
     const struct workspace_window_bar_settings      *settings;
     GdkMonitor                                      *monitor;
     GtkWindow                                       *window;
+    struct innermost_edge_panel_space               *space;            // keeps the bar inside sway's bar on the same edge
+    struct workspace_window_bar_fullscreen_strip    *fullscreen_strip; // NULL when turned off
     GtkWidget                                       *entry_row;
     char                                            *shown_state;     // see describe_shown_state()
     int                                              sway_bar_height; // 0 until known, or when sway sizes its bar to its font
@@ -23,9 +27,9 @@ struct workspace_window_bar_panel {
 };
 
 static char *
-format_entry_label(
-    struct workspace_window_bar_panel *panel,
-    const struct compositor_window    *window
+format_window_label(
+    const char                     *label_format,
+    const struct compositor_window *window
 )
 {
     const struct window_label_values values = {
@@ -35,7 +39,16 @@ format_entry_label(
         .workspace  = window->workspace_name,
     };
 
-    return window_label_format_expand(panel->settings->label_format, &values);
+    return window_label_format_expand(label_format, &values);
+}
+
+static char *
+format_entry_label(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_window    *window
+)
+{
+    return format_window_label(panel->settings->label_format, window);
 }
 
 /* The entry's rectangle in ancestor's coordinates. */
@@ -487,13 +500,97 @@ arrange_listed_windows(
     const struct compositor_output      *output
 )
 {
-    const struct compositor_output *listed_output = panel->settings->lists_every_workspace ? NULL : output;
+    const struct window_tab_strip_selection selection = {
+        .output                    = panel->settings->lists_every_workspace ? NULL : output,
+        .leaves_out_titled_windows = panel->settings->leaves_out_titled_windows,
+    };
 
     if (panel->settings->keeps_opening_order) {
-        return window_tab_strip_grouping_list_as_opened(tree, listed_output);
+        return window_tab_strip_grouping_list_as_opened(tree, &selection);
     }
 
-    return window_tab_strip_grouping_arrange(tree, listed_output);
+    return window_tab_strip_grouping_arrange(tree, &selection);
+}
+
+static const struct compositor_window *
+find_fullscreen_window(
+    const struct compositor_output *output
+)
+{
+    for (guint i = 0; i < output->windows_on_visible_workspace->len; i++) {
+        const struct compositor_window *window = g_ptr_array_index(output->windows_on_visible_workspace, i);
+
+        if (window->is_fullscreen) {
+            return window;
+        }
+    }
+
+    return NULL;
+}
+
+/* The strip names the fullscreen window on the panel's monitor, if any; output is NULL when unknown. */
+static void
+show_fullscreen_window(
+    struct workspace_window_bar_panel *panel,
+    const struct compositor_output    *output
+)
+{
+    if (panel->fullscreen_strip == NULL) {
+        return;
+    }
+
+    const struct compositor_window *window = output != NULL ? find_fullscreen_window(output) : NULL;
+
+    g_autofree char *label = window != NULL ? format_window_label(panel->settings->fullscreen_label_format, window) : NULL;
+
+    workspace_window_bar_fullscreen_strip_show_label(panel->fullscreen_strip, label);
+}
+
+static bool
+workspace_lists_windows(
+    const struct window_tab_workspace *workspace
+)
+{
+    for (guint i = 0; i < workspace->groups->len; i++) {
+        const struct window_tab_group *group = g_ptr_array_index(workspace->groups, i);
+
+        if (group->windows->len > 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/* The opening order keeps one group even when it holds no window. */
+static bool
+strip_lists_windows(
+    struct window_tab_strip *strip
+)
+{
+    GPtrArray *workspaces = window_tab_strip_grouping_get_workspaces(strip);
+
+    for (guint i = 0; i < workspaces->len; i++) {
+        if (workspace_lists_windows(g_ptr_array_index(workspaces, i))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/* An empty bar can give its space back to the windows; the space follows the bar's window. */
+static void
+show_panel_if_listing(
+    struct workspace_window_bar_panel *panel,
+    bool                               lists_windows
+)
+{
+    if (!panel->settings->hides_when_empty) {
+        return;
+    }
+
+    gtk_widget_set_visible(GTK_WIDGET(panel->window), lists_windows);
 }
 
 void
@@ -507,14 +604,18 @@ workspace_window_bar_panel_show_windows(
         workspace_window_bar_panel_get_output_name(panel)
     );
 
+    show_fullscreen_window(panel, output);
+
     if (output == NULL) {
         show_nothing(panel);
+        show_panel_if_listing(panel, false);
         return;
     }
 
     struct window_tab_strip *strip = arrange_listed_windows(panel, tree, output);
 
     show_strip(panel, output, strip);
+    show_panel_if_listing(panel, strip_lists_windows(strip));
     window_tab_strip_grouping_destroy(strip);
 }
 
@@ -535,18 +636,20 @@ workspace_window_bar_panel_get_output_name(
     return gdk_monitor_get_connector(panel->monitor);
 }
 
+static enum layer_shell_window_edges
+bar_edge_for(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    return settings->is_at_top ? LAYER_SHELL_WINDOW_EDGE_TOP : LAYER_SHELL_WINDOW_EDGE_BOTTOM;
+}
+
 static unsigned int
 anchored_edges_for(
     const struct workspace_window_bar_settings *settings
 )
 {
-    unsigned int sides = LAYER_SHELL_WINDOW_EDGE_LEFT | LAYER_SHELL_WINDOW_EDGE_RIGHT;
-
-    if (settings->is_at_top) {
-        return sides | LAYER_SHELL_WINDOW_EDGE_TOP;
-    }
-
-    return sides | LAYER_SHELL_WINDOW_EDGE_BOTTOM;
+    return LAYER_SHELL_WINDOW_EDGE_LEFT | LAYER_SHELL_WINDOW_EDGE_RIGHT | bar_edge_for(settings);
 }
 
 static GtkWindow *
@@ -561,7 +664,7 @@ create_edge_window(
         .layer             = GTK_LAYER_SHELL_LAYER_BOTTOM,
         .monitor           = monitor,
         .anchored_edges    = anchored_edges_for(settings),
-        .space_reservation = LAYER_SHELL_WINDOW_RESERVE_OWN_SIZE,
+        .space_reservation = LAYER_SHELL_WINDOW_RESERVE_NO_SPACE, // the innermost edge panel space reserves it
         .keyboard_mode     = GTK_LAYER_SHELL_KEYBOARD_MODE_NONE,
     };
 
@@ -583,6 +686,20 @@ attach_entry_row(
     gtk_window_present(panel->window);
 }
 
+static struct workspace_window_bar_fullscreen_strip *
+create_fullscreen_strip(
+    GtkApplication                             *application,
+    GdkMonitor                                 *monitor,
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (!settings->shows_fullscreen_strip) {
+        return NULL;
+    }
+
+    return workspace_window_bar_fullscreen_strip_create(application, monitor);
+}
+
 struct workspace_window_bar_panel *
 workspace_window_bar_panel_create(
     GtkApplication                                  *application,
@@ -602,9 +719,23 @@ workspace_window_bar_panel_create(
         .window    = create_edge_window(application, monitor, settings),
     };
 
+    panel->space            = innermost_edge_panel_space_create(application, panel->window, monitor, bar_edge_for(settings));
+    panel->fullscreen_strip = create_fullscreen_strip(application, monitor, settings);
+
     attach_entry_row(panel);
 
     return panel;
+}
+
+/* The space follows the bar window, so it goes first. */
+static void
+destroy_panel_windows(
+    struct workspace_window_bar_panel *panel
+)
+{
+    workspace_window_bar_fullscreen_strip_destroy(panel->fullscreen_strip);
+    innermost_edge_panel_space_destroy(panel->space);
+    gtk_window_destroy(panel->window);
 }
 
 void
@@ -616,7 +747,7 @@ workspace_window_bar_panel_destroy(
         return;
     }
 
-    gtk_window_destroy(panel->window);
+    destroy_panel_windows(panel);
     g_clear_object(&panel->tab_widths);
     g_object_unref(panel->monitor);
     g_free(panel->shown_state);

@@ -402,6 +402,7 @@ parse_window(
         .is_fullscreen               = lookup_fullscreen_state(window_node),
         .is_sticky                   = typed_json_lookup_boolean_member(window_node, "sticky", false),
         .is_x11_window               = g_strcmp0(typed_json_lookup_string_member(window_node, "shell"), "xwayland") == 0,
+        .draws_own_title_bar         = g_strcmp0(typed_json_lookup_string_member(window_node, "border"), "csd") == 0,
         .marks                       = copy_marks(window_node),
         .is_urgent                   = typed_json_lookup_boolean_member(window_node, "urgent", false),
         .is_visible                  = typed_json_lookup_boolean_member(window_node, "visible", false),
@@ -856,6 +857,19 @@ compositor_window_tree_find_output_showing_window(
     }
 
     return NULL;
+}
+
+bool
+compositor_window_tree_shows_title_bar(
+    const struct compositor_window_tree *tree,
+    const struct compositor_window      *window
+)
+{
+    if (window->title_bar_height <= 0) {
+        return false; // fullscreen, or a border without title
+    }
+
+    return compositor_window_tree_find_output_showing_window(tree, window->container_id) != NULL;
 }
 
 const struct compositor_window *

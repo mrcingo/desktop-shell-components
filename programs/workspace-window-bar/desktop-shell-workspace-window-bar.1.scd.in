@@ -58,7 +58,13 @@ changes.
 	*style* = _buttons_|_tabs_ (tabs share the bar's width equally)++
 	*windows* = _workspace_|_all_ (all: every workspace)++
 	*close-buttons* = _true_|_false_ (an x on each tab; default false)++
-	*order* = _opened_|_workspace_ (opened: windows never move, a new one goes last; workspace: sorted by workspace, each led by its name, windows sharing the screen together)
+	*order* = _opened_|_workspace_ (opened: windows never move, a new one goes last; workspace: sorted by workspace, each led by its name, windows sharing the screen together)++
+	*titled-windows* = _list_|_leave-out_ (leave-out: leave out windows whose title bar is on screen)++
+	*when-empty* = _show_|_hide_ (hide: the bar takes no space while it lists no window)
+
+*[fullscreen]*
+	*strip* = _true_|_false_ (name a fullscreen window, which has no title bar, in a strip at the top of its monitor; default false)++
+	*label* = text with *{name}* *{pid}* *{title}* *{workspace}* (default {title} ({pid}))
 
 *[appearance]*
 	*follow-sway-bar* = _true_|_false_

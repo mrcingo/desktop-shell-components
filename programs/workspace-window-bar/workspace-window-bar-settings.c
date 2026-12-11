@@ -3,11 +3,13 @@
 #include "program-configuration-file.h"
 #include "workspace-window-bar-settings.h"
 
-static const char *const position_choices[]     = {"bottom", "top", NULL};
-static const char *const window_list_choices[]  = {"workspace", "all", NULL};
-static const char *const style_choices[]        = {"buttons", "tabs", NULL};
-static const char *const order_choices[]        = {"opened", "workspace", NULL};
-static const char *const click_action_choices[] = {"focus", "close", "nothing", "menu", NULL};
+static const char *const position_choices[]      = {"bottom", "top", NULL};
+static const char *const window_list_choices[]   = {"workspace", "all", NULL};
+static const char *const style_choices[]         = {"buttons", "tabs", NULL};
+static const char *const order_choices[]         = {"opened", "workspace", NULL};
+static const char *const titled_window_choices[] = {"list", "leave-out", NULL};
+static const char *const when_empty_choices[]    = {"show", "hide", NULL};
+static const char *const click_action_choices[]  = {"focus", "close", "nothing", "menu", NULL};
 
 static const struct {
     const char                            *key_name;
@@ -30,6 +32,10 @@ static const struct program_configuration_key known_keys[] = {
     {"bar",        "style"          },
     {"bar",        "close-buttons"  },
     {"bar",        "order"          },
+    {"bar",        "titled-windows" },
+    {"bar",        "when-empty"     },
+    {"fullscreen", "strip"          },
+    {"fullscreen", "label"          },
     {"appearance", "follow-sway-bar"},
     {NULL,         NULL             },
 };
@@ -88,6 +94,43 @@ read_window_list_settings(
     settings->shows_close_buttons = program_configuration_file_read_boolean(configuration, "bar", "close-buttons", false);
     settings->keeps_opening_order = program_configuration_file_read_choice(configuration, "bar", "order", order_choices, 0) ==
                                     0;
+    settings->leaves_out_titled_windows = program_configuration_file_read_choice(
+                                              configuration,
+                                              "bar",
+                                              "titled-windows",
+                                              titled_window_choices,
+                                              0
+                                          ) == 1;
+}
+
+static void
+read_empty_bar_setting(
+    struct workspace_window_bar_settings *settings,
+    struct program_configuration_file    *configuration
+)
+{
+    settings->hides_when_empty = program_configuration_file_read_choice(
+                                     configuration,
+                                     "bar",
+                                     "when-empty",
+                                     when_empty_choices,
+                                     0
+                                 ) == 1;
+}
+
+static void
+read_fullscreen_settings(
+    struct workspace_window_bar_settings *settings,
+    struct program_configuration_file    *configuration
+)
+{
+    settings->shows_fullscreen_strip  = program_configuration_file_read_boolean(configuration, "fullscreen", "strip", false);
+    settings->fullscreen_label_format = program_configuration_file_read_text(
+        configuration,
+        "fullscreen",
+        "label",
+        "{title} ({pid})"
+    );
 }
 
 static void
@@ -104,6 +147,8 @@ read_settings(
 
     read_click_actions(settings, configuration);
     read_window_list_settings(settings, configuration);
+    read_fullscreen_settings(settings, configuration);
+    read_empty_bar_setting(settings, configuration);
 }
 
 struct workspace_window_bar_settings *
@@ -131,5 +176,6 @@ workspace_window_bar_settings_destroy(
     }
 
     g_free(settings->label_format);
+    g_free(settings->fullscreen_label_format);
     g_free(settings);
 }

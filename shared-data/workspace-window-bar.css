@@ -64,3 +64,14 @@ button.workspace-window-bar-close-button {
     box-shadow:  none;
     color:       inherit;
 }
+
+/* fullscreen strip = true: names a fullscreen window, which has no title bar. */
+
+window.workspace-window-bar-fullscreen-strip {
+    background-color: var(--theme-background-color);
+}
+
+label.workspace-window-bar-fullscreen-label {
+    padding: 2px 6px;
+    color:   var(--theme-text-color);
+}

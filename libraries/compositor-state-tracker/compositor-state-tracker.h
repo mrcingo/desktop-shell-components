@@ -59,6 +59,10 @@ void compositor_state_tracker_close_window(struct compositor_state_tracker *trac
  */
 void compositor_state_tracker_follow_title_changes(struct compositor_state_tracker *tracker, bool follows_title_changes);
 
+/* Fullscreen changes are ignored by default too. Turn them on for a component that shows fullscreen windows apart. */
+void
+compositor_state_tracker_follow_fullscreen_changes(struct compositor_state_tracker *tracker, bool follows_fullscreen_changes);
+
 /*
  * Reads the window tree again. sway reports no event when windows are
  * resized or a layout changes, so a component that shows sizes calls this

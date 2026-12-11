@@ -11,6 +11,7 @@ struct compositor_state_tracker {
     const struct compositor_state_tracker_handler *handler;
     void                                          *user_data;
     bool                                           follows_title_changes;
+    bool                                           follows_fullscreen_changes;
     struct compositor_ipc_client                  *ipc_client;
 
     struct compositor_window_tree *window_tree; // NULL until the first reply
@@ -178,6 +179,10 @@ window_event_changes_tree(
 
     if (is_window_list_change(change)) {
         return true;
+    }
+
+    if (g_strcmp0(change, "fullscreen_mode") == 0) {
+        return tracker->follows_fullscreen_changes;
     }
 
     if (g_strcmp0(change, "title") != 0) {
@@ -492,6 +497,15 @@ compositor_state_tracker_follow_title_changes(
 )
 {
     tracker->follows_title_changes = follows_title_changes;
+}
+
+void
+compositor_state_tracker_follow_fullscreen_changes(
+    struct compositor_state_tracker *tracker,
+    bool                             follows_fullscreen_changes
+)
+{
+    tracker->follows_fullscreen_changes = follows_fullscreen_changes;
 }
 
 struct compositor_ipc_client *

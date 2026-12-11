@@ -2,6 +2,7 @@ executable(
     'desktop-shell-workspace-window-bar',
     [
         'workspace-window-bar-application.c',
+        'workspace-window-bar-fullscreen-strip.c',
         'workspace-window-bar-main.c',
         'workspace-window-bar-panel.c',
         'workspace-window-bar-settings.c',
@@ -16,6 +17,7 @@ executable(
         compositor_matched_appearance_dependency,
         compositor_state_tracker_dependency,
         shared_style_sheets_dependency,
+        innermost_edge_panel_space_dependency,
         layer_shell_window_dependency,
         per_monitor_objects_dependency,
         program_command_line_dependency,

@@ -16,6 +16,7 @@ static const struct program_configuration_key known_keys[] = {
     {"titles", "format"       },
     {"titles", "title-length" },
     {"titles", "fit-title-bar"},
+    {"titles", "every-window" },
     {NULL,     NULL           },
 };
 
@@ -57,6 +58,9 @@ read_settings(
         LARGEST_MAXIMUM_TITLE_CHARACTERS
     );
     settings->fits_title_bar = program_configuration_file_read_boolean(configuration, "titles", "fit-title-bar", true);
+
+    settings
+        ->gives_every_window_title_bar = program_configuration_file_read_boolean(configuration, "titles", "every-window", true);
 }
 
 struct window_title_format_settings *

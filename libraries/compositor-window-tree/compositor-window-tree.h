@@ -56,10 +56,11 @@ struct compositor_window {
     bool   is_floating;
     bool   is_fullscreen;
     bool   is_sticky;
-    bool   is_x11_window; // its process_id is then the X server's, shared by every X11 window
-    char **marks;         // never NULL; may be empty
-    bool   is_urgent;     // the window asked for attention
-    bool   is_visible;    // shown now, not a hidden tab or on a hidden workspace
+    bool   is_x11_window;       // its process_id is then the X server's, shared by every X11 window
+    bool   draws_own_title_bar; // client-side decorations: the compositor draws no title bar for it
+    char **marks;               // never NULL; may be empty
+    bool   is_urgent;           // the window asked for attention
+    bool   is_visible;          // shown now, not a hidden tab or on a hidden workspace
 };
 
 struct compositor_output {
@@ -115,6 +116,9 @@ compositor_window_tree_find_marked_window(const struct compositor_window_tree *t
 /* The output showing the window, or NULL when its workspace is hidden. */
 const struct compositor_output *
 compositor_window_tree_find_output_showing_window(const struct compositor_window_tree *tree, int64_t container_id);
+
+/* Whether the window's title bar is on screen, so it names the window already: a hidden tab's included. */
+bool compositor_window_tree_shows_title_bar(const struct compositor_window_tree *tree, const struct compositor_window *window);
 
 /* The label desktop components show for a window: "foot 4123". Free it with g_free(). */
 char *compositor_window_format_name_and_process_id(const struct compositor_window *window);

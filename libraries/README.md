@@ -62,6 +62,7 @@ Each library does one job. A library only uses the ones above it.
 | `shared-style-sheets`             | Load the shared theme, a program's style and user overrides      |
 | `compositor-matched-appearance`   | Style sheets that follow the sway bar                            |
 | `layer-shell-window`              | Create panels and overlays as layer-shell surfaces               |
+| `innermost-edge-panel-space`      | Keep a panel next to the windows, inside sway's bar              |
 | `per-monitor-objects`             | Keep one object per monitor as monitors come and go              |
 | `monitor-connector-lookup`        | Find a monitor by its connector name, such as eDP-1              |
 | `alt-key-release-watcher`         | Notice when Alt is released                                      |

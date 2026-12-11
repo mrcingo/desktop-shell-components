@@ -24,6 +24,8 @@ struct window_title_format_application {
     struct rendered_text_width_measurement *text_measurement;
     /* The command last sent per window, so unchanged windows cost nothing. */
     GHashTable *sent_commands; // int64_t container ID -> char *command
+    /* Windows already given a title bar once; a border chosen for them later is kept. */
+    GHashTable *windows_given_title_bars; // int64_t container ID, as a set
 };
 
 static GHashTable *
@@ -126,12 +128,92 @@ format_all_window_titles(
     application->sent_commands = current_commands;
 }
 
+/* The new title bar changes its width without an event, and the title must fit it. */
+static void
+handle_title_bar_given(
+    JsonNode *reply_payload,
+    void     *user_data
+)
+{
+    struct window_title_format_application *application = user_data;
+
+    compositor_state_tracker_refresh_window_tree(application->compositor_state);
+}
+
+/*
+ * A window drawing its own title bar, such as a browser tab dragged out of
+ * its window, would show no title and no process ID. "border normal" makes
+ * sway draw the title bar and asks the window to stop drawing its own.
+ */
+static void
+give_title_bar(
+    struct window_title_format_application *application,
+    const struct compositor_window         *window
+)
+{
+    g_autofree char *command = g_strdup_printf("[con_id=%" PRId64 "] border normal", window->container_id);
+
+    run_compositor_command(application, command, handle_title_bar_given);
+}
+
+static void
+remember_window(
+    GHashTable *window_set,
+    int64_t     container_id
+)
+{
+    g_hash_table_add(window_set, g_memdup2(&container_id, sizeof(container_id)));
+}
+
+static void
+give_title_bar_once(
+    struct window_title_format_application *application,
+    const struct compositor_window         *window,
+    GHashTable                             *current_windows
+)
+{
+    if (g_hash_table_contains(application->windows_given_title_bars, &window->container_id)) {
+        remember_window(current_windows, window->container_id);
+        return; // given before: its border is the user's choice now
+    }
+
+    if (!window->draws_own_title_bar) {
+        return;
+    }
+
+    give_title_bar(application, window);
+    remember_window(current_windows, window->container_id);
+}
+
+/* Closed windows drop out, because only the windows of this tree are kept. */
+static void
+give_title_bars_to_every_window(
+    struct window_title_format_application *application,
+    const struct compositor_window_tree    *tree
+)
+{
+    if (!application->settings->gives_every_window_title_bar) {
+        return;
+    }
+
+    GHashTable *current_windows = g_hash_table_new_full(g_int64_hash, g_int64_equal, g_free, NULL);
+
+    for (guint i = 0; i < tree->all_windows->len; i++) {
+        give_title_bar_once(application, g_ptr_array_index(tree->all_windows, i), current_windows);
+    }
+
+    g_hash_table_unref(application->windows_given_title_bars);
+
+    application->windows_given_title_bars = current_windows;
+}
+
 static void
 handle_window_tree_updated(
     void                                *user_data,
     const struct compositor_window_tree *tree
 )
 {
+    give_title_bars_to_every_window(user_data, tree);
     format_all_window_titles(user_data, tree);
 }
 
@@ -390,6 +472,7 @@ release_application(
 )
 {
     g_hash_table_unref(application->sent_commands);
+    g_hash_table_unref(application->windows_given_title_bars);
     compositor_title_bar_style_destroy(application->title_bar_style);
     rendered_text_width_measurement_destroy(application->text_measurement);
     window_title_format_settings_destroy(application->settings);
@@ -402,10 +485,11 @@ window_title_format_application_run(
 )
 {
     struct window_title_format_application application = {
-        .options       = options,
-        .main_loop     = g_main_loop_new(NULL, FALSE),
-        .settings      = window_title_format_settings_load(options->configuration_override_path),
-        .sent_commands = create_sent_commands_table(),
+        .options                  = options,
+        .main_loop                = g_main_loop_new(NULL, FALSE),
+        .settings                 = window_title_format_settings_load(options->configuration_override_path),
+        .sent_commands            = create_sent_commands_table(),
+        .windows_given_title_bars = g_hash_table_new_full(g_int64_hash, g_int64_equal, g_free, NULL),
     };
 
     bool ran_successfully = format_titles_until_compositor_exits(&application);
