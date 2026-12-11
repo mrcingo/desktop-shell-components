@@ -1,0 +1,11 @@
+# Starts the window menu with sway and opens it when a window's title bar or
+# border is right-clicked. Installed by dsmenu into
+# /etc/sway/config.d, which sway's default configuration includes. Starting
+# it again on reload is harmless: a second copy exits at once. Turn it off
+# with "enabled = false" in ~/.config/ds/menu.ini.
+#
+# The mark tells the program which window was clicked: mouse bindings act on
+# the window under the pointer.
+
+exec_always @bindir@/dsmenu
+bindsym --border button3 mark --add _menu-target, nop dsmenu

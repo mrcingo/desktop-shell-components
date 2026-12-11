@@ -1,0 +1,51 @@
+dsdisplay(1)
+
+# NAME
+
+dsdisplay - drag monitors into place and lock the arrangement
+
+# SYNOPSIS
+
+*dsdisplay* [*-c* _FILE_] [*-s* _FILE_]
+
+# DESCRIPTION
+
+Shows the connected monitors as boxes. Drag a box to where the monitor
+stands on the desk: it snaps next to the others, and its edges and center
+line up with the monitor it touches. The monitor moves as soon as it is
+dropped, so the pointer crosses between screens where expected.
+
+*Side by side* puts every monitor in a row, left to right in their current
+order, top edges in line.
+
+Every arrangement made here is saved for this exact set of monitors, as
+Windows saves it; *dsdisplayd*(1) then puts
+them back every time they are connected and after a configuration reload.
+*Lock arrangement* keeps the boxes from being dragged; *Unlock* allows
+changes again.
+
+Escape closes the window. Starting the program while it is open brings its
+window to the front. The status line's *SCREENS* block opens it.
+
+# OPTIONS
+
+*-c*, *--config* _FILE_
+	Read settings from _FILE_.
+
+*-s*, *--style* _FILE_
+	Use _FILE_ instead of the shipped style sheet.
+
+# FILES
+
+_~/.config/ds/display.ini_
+	Settings, copied from _@sysconfdir@/xdg/ds/_.
+
+_~/.config/ds/display.css_
+	Style overrides.
+
+_~/.local/state/ds/saved-displays.ini_
+	The saved arrangements.
+
+# SEE ALSO
+
+*dsdisplayd*(1), *dsstatus*(1)

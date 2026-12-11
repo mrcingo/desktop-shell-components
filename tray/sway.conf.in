@@ -1,0 +1,7 @@
+# Starts the tray click window focus with sway. Installed by
+# dstray into /etc/sway/config.d, which
+# sway's default configuration includes. Starting it again on reload is
+# harmless: a second copy exits at once. Turn it off with "enabled = false"
+# in ~/.config/ds/tray.ini.
+
+exec_always @bindir@/dstray

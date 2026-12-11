@@ -1,7 +1,7 @@
 project(
-    'desktop-shell-components',
+    'ds',
     'c',
-    version: '1.10.0',
+    version: '2.0.0',
     license: '0BSD',
     license_files: 'LICENSE',
     meson_version: '>=1.1.0',
@@ -42,7 +42,12 @@ shared_data_directory = installation_paths.get('shared_data_directory')
 scdoc_dependency = dependency('scdoc', native: true,
     required: get_option('manual-pages'))
 
-subdir('wayland-protocol-bindings')
-subdir('libraries')
-subdir('programs')
-subdir('shared-data')
+subdir('protocols')
+subdir('common')
+subdir('client')
+
+foreach program : ['bar', 'display', 'displayd', 'greet', 'menu', 'net', 'notify', 'snap', 'status', 'style', 'switch', 'theme', 'title', 'tray']
+    subdir(program)
+endforeach
+
+subdir('static')

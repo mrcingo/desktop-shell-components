@@ -1,0 +1,42 @@
+dsdisplayd(1)
+
+# NAME
+
+dsdisplayd - put monitors back where they were arranged
+
+# SYNOPSIS
+
+*dsdisplayd* [*-c* _FILE_]
+
+# DESCRIPTION
+
+Whenever monitors are plugged in or out, or sway reloads its
+configuration, the program looks up the arrangement made for exactly the
+connected monitors in *dsdisplay*(1) and
+moves them there. Monitors are recognised by make, model and serial number,
+so the port they are plugged into does not matter. Monitors without a
+saved arrangement are left where sway puts them.
+
+The installed
+_@sysconfdir@/sway/config.d/60-dsdisplayd.conf_
+starts it with sway. Starting it again is harmless: a second copy exits at
+once.
+
+# OPTIONS
+
+*-c*, *--config* _FILE_
+	Read settings from _FILE_.
+
+# FILES
+
+_~/.config/ds/display.ini_
+	Settings, copied from _@sysconfdir@/xdg/ds/_.
+	*restore-locked-arrangements = false* turns restoring off;
+	*restore-unlocked-arrangements = false* restores only locked arrangements.
+
+_~/.local/state/ds/saved-displays.ini_
+	The saved arrangements, written by the editor.
+
+# SEE ALSO
+
+*dsdisplay*(1), *sway-output*(5)

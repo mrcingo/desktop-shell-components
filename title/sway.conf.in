@@ -1,0 +1,7 @@
+# Starts the window title format with sway. Installed by
+# dstitle into /etc/sway/config.d, which sway's
+# default configuration includes. Starting it again on reload is harmless:
+# a second copy exits at once. Turn it off with "enabled = false" in
+# ~/.config/ds/title.ini.
+
+exec_always @bindir@/dstitle

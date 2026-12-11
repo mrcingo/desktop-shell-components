@@ -1,4 +1,0 @@
-post_install() {
-    echo ':: To use it, set in /etc/greetd/config.toml:'
-    echo '::   command = "sway --config /etc/greetd/login-greeter-compositor-configuration"'
-}

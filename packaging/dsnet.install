@@ -1,0 +1,3 @@
+post_install() {
+    echo ':: Click the network block of dsstatus in the bar'
+}

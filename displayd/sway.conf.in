@@ -1,0 +1,9 @@
+# Starts the program that puts monitors back where they were locked in the
+# display arrangement editor, whenever the same monitors are connected.
+# Installed by dsdisplay into /etc/sway/config.d,
+# which sway's default configuration includes. Starting it again on reload
+# is harmless: a second copy exits at once. Turn restoring off with
+# "restore-locked-arrangements = false" in
+# ~/.config/ds/display.ini.
+
+exec_always @bindir@/dsdisplayd

@@ -1,0 +1,306 @@
+# Builds every program as its own package, so each machine installs only
+# what it uses. Builds the release tagged v$pkgver on GitHub. The packages
+# replace the desktop-shell-* packages of versions before 2.0.0.
+
+pkgbase=ds
+pkgname=(
+    ds-common
+    dsgreet
+    dsbar
+    dsswitch
+    dstitle
+    dsstyle
+    ds-mount-policy
+    dsmenu
+    dsstatus
+    dsnotify
+    dstray
+    dssnap
+    dsdisplay
+    dsnet
+)
+pkgver=2.0.0
+pkgrel=1
+pkgdesc='Login screen, bars, window menu, notifications and Alt+Tab switcher for sway'
+arch=(x86_64)
+license=(0BSD)
+makedepends=(
+    git
+    meson
+    scdoc
+    wayland-protocols
+)
+source=("$pkgbase::git+https://github.com/mrcingo/desktop-shell-components.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+    # A staging tree left by an earlier build would hide this build's files.
+    rm -rf "$srcdir/staging"
+    arch-meson "$pkgbase" build -Dmanual-pages=enabled -Ddrive-mount-policy=true
+    meson compile -C build
+}
+
+# Everything is installed once into a staging tree; each package then takes its own files.
+_install_into_staging() {
+    if [[ ! -d "$srcdir/staging" ]]; then
+        meson install -C build --destdir "$srcdir/staging"
+    fi
+}
+
+_take_files() {
+    local file
+    for file in "$@"; do
+        install -Dm644 "$srcdir/staging/$file" "$pkgdir/$file"
+    done
+}
+
+_take_license() {
+    install -Dm644 "$pkgbase/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+_take_program() {
+    install -Dm755 "$srcdir/staging/usr/bin/$1" "$pkgdir/usr/bin/$1"
+    _take_files "usr/share/man/man1/$1.1"
+    _take_license
+}
+
+package_ds-common() {
+    pkgdesc='Shared theme for ds'
+    replaces=(desktop-shell-components-common)
+    conflicts=(desktop-shell-components-common)
+
+    _install_into_staging
+    _take_files usr/share/ds/theme.css
+    _take_license
+}
+
+package_dsgreet() {
+    pkgdesc='Login screen for greetd'
+    replaces=(desktop-shell-login-greeter)
+    conflicts=(desktop-shell-login-greeter)
+    depends=(ds-common glib2 glibc greetd gtk4 gtk4-layer-shell json-glib sway swaybg)
+    backup=(
+        etc/greetd/dsgreet.conf
+        etc/xdg/ds/greet.ini
+    )
+    install=dsgreet.install
+
+    _install_into_staging
+    _take_program dsgreet
+    _take_program dstheme
+    _take_files usr/share/ds/greet.css etc/greetd/dsgreet.conf
+    _take_files etc/xdg/ds/greet.ini
+}
+
+package_dsbar() {
+    pkgdesc='Window bar for sway'
+    replaces=(desktop-shell-workspace-window-bar)
+    conflicts=(desktop-shell-workspace-window-bar)
+    depends=(ds-common glib2 glibc gtk4 gtk4-layer-shell json-glib sway)
+    backup=(
+        etc/sway/config.d/60-dsbar.conf
+        etc/xdg/ds/bar.ini
+    )
+    install=dsbar.install
+
+    _install_into_staging
+    _take_program dsbar
+    _take_files usr/share/ds/bar.css etc/sway/config.d/60-dsbar.conf
+    _take_files etc/xdg/ds/bar.ini
+}
+
+package_dsswitch() {
+    pkgdesc='Alt+Tab window switcher for sway'
+    replaces=(desktop-shell-window-switcher)
+    conflicts=(desktop-shell-window-switcher)
+    depends=(ds-common glib2 glibc gtk4 gtk4-layer-shell json-glib 'sway>=1.12' wayland)
+    backup=(
+        etc/sway/config.d/60-dsswitch.conf
+        etc/xdg/ds/switch.ini
+    )
+    install=dsswitch.install
+
+    _install_into_staging
+    _take_program dsswitch
+    _take_files usr/share/ds/switch.css etc/sway/config.d/60-dsswitch.conf
+    _take_files etc/xdg/ds/switch.ini
+}
+
+package_dstitle() {
+    pkgdesc='Process ID in sway window title bars'
+    replaces=(desktop-shell-window-title-format)
+    conflicts=(desktop-shell-window-title-format)
+    depends=(cairo fontconfig glib2 glibc json-glib pango sway)
+    backup=(
+        etc/sway/config.d/60-dstitle.conf
+        etc/xdg/ds/title.ini
+    )
+    install=dstitle.install
+
+    _install_into_staging
+    _take_program dstitle
+    _take_files etc/sway/config.d/60-dstitle.conf
+    _take_files etc/xdg/ds/title.ini
+}
+
+package_dsmenu() {
+    pkgdesc='Right-click menu for sway windows: force close, copy PID, move and more'
+    replaces=(desktop-shell-window-context-menu)
+    conflicts=(desktop-shell-window-context-menu)
+    depends=(ds-common glib2 glibc gtk4 gtk4-layer-shell json-glib sway)
+    backup=(
+        etc/sway/config.d/60-dsmenu.conf
+        etc/xdg/ds/menu.ini
+    )
+    install=dsmenu.install
+
+    _install_into_staging
+    _take_program dsmenu
+    _take_files usr/share/ds/menu.css etc/sway/config.d/60-dsmenu.conf
+    _take_files etc/xdg/ds/menu.ini
+}
+
+package_dsstatus() {
+    pkgdesc='Status line for the sway bar: network, battery, processor, memory and more'
+    replaces=(desktop-shell-system-status-line)
+    conflicts=(desktop-shell-system-status-line)
+    depends=(glib2 glibc json-glib libpulse sway)
+    optdepends=(
+        'networkmanager: network and internet reachability'
+        'upower: battery'
+        'power-profiles-daemon: power profile'
+        'bluez: Bluetooth'
+        'dsnotify: notifications in the bar'
+        'dsnet: choose a network by clicking the network block'
+    )
+    backup=(etc/xdg/ds/status.ini)
+    install=dsstatus.install
+
+    _install_into_staging
+    _take_program dsstatus
+    _take_files etc/xdg/ds/status.ini
+}
+
+package_dsnotify() {
+    pkgdesc='Notification server with sounds, shown in the status line'
+    replaces=(desktop-shell-notification-daemon)
+    conflicts=(desktop-shell-notification-daemon)
+    depends=(ds-common glib2 glibc json-glib pipewire sway)
+    optdepends=('sound-theme-freedesktop: sounds that applications name')
+    provides=(notify)
+    backup=(
+        etc/sway/config.d/60-dsnotify.conf
+        etc/xdg/ds/notify.ini
+    )
+    install=dsnotify.install
+
+    _install_into_staging
+    _take_program dsnotify
+    _take_files usr/share/ds/notification-chime.wav usr/share/ds/notification-critical-chime.wav
+    _take_files etc/sway/config.d/60-dsnotify.conf etc/xdg/ds/notify.ini
+}
+
+package_dstray() {
+    pkgdesc='Clicking a tray icon in the sway bar brings up its window'
+    replaces=(desktop-shell-tray-click-window-focus)
+    conflicts=(desktop-shell-tray-click-window-focus)
+    depends=(glib2 glibc json-glib sway)
+    backup=(
+        etc/sway/config.d/60-dstray.conf
+        etc/xdg/ds/tray.ini
+    )
+    install=dstray.install
+
+    _install_into_staging
+    _take_program dstray
+    _take_files etc/sway/config.d/60-dstray.conf
+    _take_files etc/xdg/ds/tray.ini
+}
+
+package_dsstyle() {
+    pkgdesc='Gives GTK applications, the lock screen and prompts the shared look'
+    replaces=(desktop-shell-application-style-export)
+    conflicts=(desktop-shell-application-style-export)
+    depends=(glib2 glibc json-glib sway)
+    optdepends=(
+        'gsettings-desktop-schemas: color scheme and font for libadwaita and Chromium-based programs'
+        'swaylock: styled lock screen'
+    )
+    backup=(
+        etc/sway/config.d/60-dsstyle.conf
+        etc/xdg/ds/style.ini
+    )
+    install=dsstyle.install
+
+    _install_into_staging
+    _take_program dsstyle
+    _take_files etc/sway/config.d/60-dsstyle.conf
+    _take_files etc/xdg/ds/style.ini
+}
+
+package_ds-mount-policy() {
+    pkgdesc='Mounting drives through udisks2 asks for an administrator password'
+    replaces=(desktop-shell-drive-mount-policy)
+    conflicts=(desktop-shell-drive-mount-policy)
+    arch=(any)
+    depends=(polkit)
+    install=ds-mount-policy.install
+
+    _install_into_staging
+    _take_files usr/share/polkit-1/rules.d/50-ds-mount.rules
+    _take_license
+}
+
+package_dssnap() {
+    pkgdesc='Windows-style window snapping for sway, with optional snapping title bars'
+    replaces=(desktop-shell-window-snap)
+    conflicts=(desktop-shell-window-snap)
+    depends=(ds-common glib2 glibc gtk4 gtk4-layer-shell json-glib sway)
+    backup=(
+        etc/sway/config.d/60-dssnap.conf
+        etc/xdg/ds/snap.ini
+    )
+    install=dssnap.install
+
+    _install_into_staging
+    _take_program dssnap
+    _take_files usr/share/ds/snap.css etc/sway/config.d/60-dssnap.conf
+    _take_files etc/xdg/ds/snap.ini
+}
+
+package_dsdisplay() {
+    pkgdesc='Drag monitors into place and lock the arrangement, for sway'
+    replaces=(desktop-shell-display-arrangement)
+    conflicts=(desktop-shell-display-arrangement)
+    depends=(ds-common glib2 glibc gtk4 json-glib sway)
+    backup=(
+        etc/sway/config.d/60-dsdisplayd.conf
+        etc/xdg/ds/display.ini
+    )
+    install=dsdisplay.install
+
+    _install_into_staging
+    _take_program dsdisplay
+    _take_program dsdisplayd
+    _take_files usr/share/ds/display.css
+    _take_files etc/sway/config.d/60-dsdisplayd.conf
+    _take_files etc/xdg/ds/display.ini
+}
+
+package_dsnet() {
+    pkgdesc='Wi-Fi, wired and VPN chooser opened from the sway bar, like the Windows network flyout'
+    replaces=(desktop-shell-network-connection-chooser)
+    conflicts=(desktop-shell-network-connection-chooser)
+    depends=(ds-common glib2 glibc gtk4 gtk4-layer-shell json-glib networkmanager sway)
+    optdepends=(
+        'dsstatus: opens the chooser from the bar'
+        'nm-connection-editor: the Network settings button'
+    )
+    backup=(etc/xdg/ds/net.ini)
+    install=dsnet.install
+
+    _install_into_staging
+    _take_program dsnet
+    _take_files usr/share/ds/net.css
+    _take_files etc/xdg/ds/net.ini
+}

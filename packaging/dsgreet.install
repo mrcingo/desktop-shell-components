@@ -1,0 +1,23 @@
+# The greeter used to be installed as desktop-shell-login-greeter, with its
+# sway configuration at /etc/greetd/login-greeter-compositor-configuration.
+# greetd's own configuration names that file, so it is pointed at the new one.
+_old_configuration=/etc/greetd/login-greeter-compositor-configuration
+_new_configuration=/etc/greetd/dsgreet.conf
+
+_follow_rename() {
+    if grep -q "$_old_configuration" /etc/greetd/config.toml 2>/dev/null; then
+        sed -i "s|$_old_configuration|$_new_configuration|" /etc/greetd/config.toml
+        echo ":: /etc/greetd/config.toml now uses $_new_configuration"
+    fi
+}
+
+post_install() {
+    _follow_rename
+    grep -q "$_new_configuration" /etc/greetd/config.toml 2>/dev/null && return
+    echo ':: To use it, set in /etc/greetd/config.toml:'
+    echo "::   command = \"sway --config $_new_configuration\""
+}
+
+post_upgrade() {
+    _follow_rename
+}

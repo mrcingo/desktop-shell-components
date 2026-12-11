@@ -1,3 +1,0 @@
-post_install() {
-    echo ':: Click the network block of desktop-shell-system-status-line in the bar'
-}

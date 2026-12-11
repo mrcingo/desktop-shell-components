@@ -1,0 +1,77 @@
+/* The bar along the bottom of each output, built like sway's workspace buttons. */
+
+window.bar {
+    background-color: var(--theme-background-color);
+}
+
+button.bar-entry,
+box.bar-tab {
+    min-height:       0;
+    margin:           0;
+    padding:          0 5px;
+    border:           1px solid var(--theme-background-color);
+    background-color: var(--theme-background-color);
+    color:            var(--theme-secondary-text-color);
+}
+
+button.bar-entry:hover,
+box.bar-tab:hover {
+    border-color:     var(--theme-border-color);
+    background-color: var(--theme-border-color);
+    color:            var(--theme-text-color);
+}
+
+button.bar-entry.focused-window,
+box.bar-tab.focused-window {
+    border-color:     var(--theme-accent-color);
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+button.bar-entry.urgent-window,
+box.bar-tab.urgent-window {
+    border-color:     var(--theme-urgent-color);
+    background-color: var(--theme-urgent-color);
+    color:            var(--theme-text-color);
+}
+
+/*
+ * style = tabs: each tab looks like the buttons above. Windows that share
+ * the screen sit side by side; a gap separates them from other windows.
+ * With windows = all, each workspace starts with its name.
+ */
+
+box.bar-group {
+    margin-right: 6px;
+}
+
+label.bar-workspace-name {
+    padding: 0 5px;
+    color:   var(--theme-secondary-text-color);
+}
+
+box.bar-workspace.shown-workspace > label.bar-workspace-name {
+    color: var(--theme-text-color);
+}
+
+button.bar-close-button {
+    min-height:  0;
+    min-width:   0;
+    margin:      0 0 0 4px;
+    padding:     0;
+    border:      none;
+    background:  none;
+    box-shadow:  none;
+    color:       inherit;
+}
+
+/* fullscreen strip = true: names a fullscreen window, which has no title bar. */
+
+window.bar-fullscreen-strip {
+    background-color: var(--theme-background-color);
+}
+
+label.bar-fullscreen-label {
+    padding: 2px 6px;
+    color:   var(--theme-text-color);
+}

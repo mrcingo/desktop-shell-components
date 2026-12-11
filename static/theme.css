@@ -1,0 +1,72 @@
+/*
+ * Colors shared by every program. They follow your GTK theme; when sway has
+ * a bar, its colors and font replace them. Override any variable in
+ * ~/.config/ds/theme.css.
+ */
+
+:root {
+    --theme-background-color:     @theme_bg_color;
+    --theme-text-color:           @theme_fg_color;
+    --theme-secondary-text-color: @theme_unfocused_fg_color;
+    --theme-accent-color:         @theme_selected_bg_color;
+    --theme-accent-text-color:    @theme_selected_fg_color;
+    --theme-border-color:         @borders;
+    --theme-urgent-color:         @error_color;
+}
+
+/* Flat surfaces, like sway's own bar and borders. */
+.ds,
+.ds * {
+    background-image: none;
+    box-shadow:       none;
+    text-shadow:      none;
+    outline:          none;
+    border-radius:    0;
+}
+
+/*
+ * Text takes the theme's color, also where the GTK theme would choose
+ * another; every widget inherits it, so a widget that sets its own color,
+ * such as a highlighted button, passes it on to its label.
+ */
+.ds {
+    color: var(--theme-text-color);
+}
+
+.ds * {
+    color: inherit;
+}
+
+.ds *:disabled {
+    color: var(--theme-secondary-text-color);
+}
+
+/* The window menu, in every program that shows it; submenus are popovers inside it. */
+popover.menu > contents,
+popover.menu popover > contents {
+    padding:          4px 0;
+    border:           1px solid var(--theme-border-color);
+    background-color: var(--theme-background-color);
+}
+
+popover.menu modelbutton {
+    padding: 3px 12px;
+}
+
+popover.menu label.menu-header {
+    padding: 3px 12px;
+    color:   var(--theme-secondary-text-color);
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:focus,
+popover.menu modelbutton:active,
+popover.menu modelbutton:selected {
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+popover.menu separator {
+    margin:           3px 0;
+    background-color: var(--theme-border-color);
+}

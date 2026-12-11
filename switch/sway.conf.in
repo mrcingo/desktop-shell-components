@@ -1,0 +1,9 @@
+# Starts the window switcher with sway and binds Alt+Tab to it. Installed by
+# dsswitch into /etc/sway/config.d, which sway's default
+# configuration includes. Starting it again on reload is harmless: a second
+# copy exits at once.
+
+exec_always @bindir@/dsswitch
+
+bindsym Mod1+Tab       nop dsswitch next
+bindsym Mod1+Shift+Tab nop dsswitch previous

@@ -1,0 +1,114 @@
+/*
+ * The network chooser opened from the bar. Colors and font come from
+ * theme.css. The surface around the panel catches clicks that close
+ * it; it must not be fully transparent, or it gets no pointer events. One
+ * step of alpha out of 255 cannot be seen.
+ */
+
+window.net-overlay {
+    background-color: rgba(0, 0, 0, 0.004);
+}
+
+.net {
+    padding:          10px;
+    border:           1px solid var(--theme-border-color);
+    background-color: var(--theme-background-color);
+}
+
+.network-chooser-heading {
+    font-weight: bold;
+    margin:      4px 2px;
+}
+
+.network-chooser-secondary-text {
+    color: var(--theme-secondary-text-color);
+}
+
+/* In the colors of the bar's urgent blocks, readable on any background. */
+.network-chooser-message {
+    padding:          2px 6px;
+    background-color: var(--theme-urgent-color);
+    color:            var(--theme-text-color);
+}
+
+list.network-chooser-list {
+    background-color: transparent;
+}
+
+list.network-chooser-list > row {
+    padding:    6px 8px;
+    border:     1px solid transparent;
+    background: transparent;
+}
+
+list.network-chooser-list > row:hover,
+list.network-chooser-list > row:focus-visible {
+    border-color: var(--theme-border-color);
+}
+
+list.network-chooser-list > row.active-network {
+    border-left: 3px solid var(--theme-accent-color);
+}
+
+.wireless-network-details {
+    margin-top: 4px;
+}
+
+.net button {
+    padding:          3px 12px;
+    border:           1px solid var(--theme-border-color);
+    background-color: var(--theme-background-color);
+}
+
+.net button:hover,
+.net button:focus-visible,
+.net button.network-chooser-primary-button {
+    border-color:     var(--theme-accent-color);
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+.net button:disabled {
+    border-color:     var(--theme-border-color);
+    background-color: var(--theme-background-color);
+    color:            var(--theme-secondary-text-color);
+}
+
+.net entry {
+    padding:          2px 6px;
+    border:           1px solid var(--theme-border-color);
+    background-color: shade(var(--theme-background-color), 0.8);
+}
+
+.net entry:focus-within {
+    border-color: var(--theme-accent-color);
+}
+
+.net switch {
+    border:           1px solid var(--theme-border-color);
+    background-color: shade(var(--theme-background-color), 0.8);
+}
+
+.net switch:checked {
+    background-color: var(--theme-accent-color);
+}
+
+.net switch > slider {
+    min-width:        18px;
+    min-height:       18px;
+    background-color: var(--theme-text-color);
+}
+
+.net checkbutton check {
+    border:           1px solid var(--theme-border-color);
+    background-color: shade(var(--theme-background-color), 0.8);
+}
+
+.net checkbutton check:checked {
+    background-color: var(--theme-accent-color);
+    color:            var(--theme-accent-text-color);
+}
+
+.net scrollbar {
+    background-color: transparent;
+}
