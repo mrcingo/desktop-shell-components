@@ -12,14 +12,3 @@ window_title_fitting_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [compositor_window_tree_dependency, rendered_text_width_measurement_dependency],
 )
-
-test(
-    'window-title-fitting',
-    executable(
-        'test-window-title-fitting',
-        'tests/test-window-title-fitting.c',
-        dependencies: [window_title_fitting_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

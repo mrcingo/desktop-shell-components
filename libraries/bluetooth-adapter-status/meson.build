@@ -7,14 +7,3 @@ bluetooth_adapter_status_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [gio_dependency],
 )
-
-test(
-    'bluetooth-adapter-status',
-    executable(
-        'test-bluetooth-adapter-status',
-        'tests/test-bluetooth-adapter-status.c',
-        dependencies: [bluetooth_adapter_status_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

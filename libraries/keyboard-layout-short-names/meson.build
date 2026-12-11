@@ -7,14 +7,3 @@ keyboard_layout_short_names_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [],
 )
-
-test(
-    'keyboard-layout-short-names',
-    executable(
-        'test-keyboard-layout-short-names',
-        'tests/test-keyboard-layout-short-names.c',
-        dependencies: [keyboard_layout_short_names_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

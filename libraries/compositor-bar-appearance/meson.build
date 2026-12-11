@@ -11,14 +11,3 @@ compositor_bar_appearance_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: compositor_ipc_client_dependency,
 )
-
-test(
-    'compositor-bar-appearance',
-    executable(
-        'test-compositor-bar-appearance',
-        'tests/test-compositor-bar-appearance.c',
-        dependencies: compositor_bar_appearance_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

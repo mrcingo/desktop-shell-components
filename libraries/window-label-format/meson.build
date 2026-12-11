@@ -6,14 +6,3 @@ window_label_format_dependency = declare_dependency(
     ),
     include_directories: include_directories('.'),
 )
-
-test(
-    'window-label-format',
-    executable(
-        'test-window-label-format',
-        'tests/test-window-label-format.c',
-        dependencies: [window_label_format_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

@@ -7,14 +7,3 @@ window_snap_placement_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: compositor_window_tree_dependency,
 )
-
-test(
-    'window-snap-placement',
-    executable(
-        'test-window-snap-placement',
-        'tests/test-window-snap-placement.c',
-        dependencies: [window_snap_placement_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

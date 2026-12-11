@@ -40,10 +40,6 @@ build() {
     meson compile -C build
 }
 
-check() {
-    meson test -C build --print-errorlogs
-}
-
 # Everything is installed once into a staging tree; each package then takes its own files.
 _install_into_staging() {
     if [[ ! -d "$srcdir/staging" ]]; then

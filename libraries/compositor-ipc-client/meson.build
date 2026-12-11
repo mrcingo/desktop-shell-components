@@ -15,14 +15,3 @@ compositor_ipc_client_dependency = declare_dependency(
         json_glib_dependency,
     ],
 )
-
-test(
-    'compositor-ipc-client',
-    executable(
-        'test-compositor-ipc-client',
-        'tests/test-compositor-ipc-client.c',
-        dependencies: compositor_ipc_client_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

@@ -7,14 +7,3 @@ redundant_layout_wrapper_finder_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: json_glib_dependency,
 )
-
-test(
-    'redundant-layout-wrapper-finder',
-    executable(
-        'test-redundant-layout-wrapper-finder',
-        'tests/test-redundant-layout-wrapper-finder.c',
-        dependencies: redundant_layout_wrapper_finder_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

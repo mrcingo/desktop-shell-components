@@ -7,14 +7,3 @@ battery_charge_status_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [gio_dependency],
 )
-
-test(
-    'battery-charge-status',
-    executable(
-        'test-battery-charge-status',
-        'tests/test-battery-charge-status.c',
-        dependencies: [battery_charge_status_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

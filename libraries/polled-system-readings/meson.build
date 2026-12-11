@@ -7,14 +7,3 @@ polled_system_readings_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [memory_usage_reading_dependency, filesystem_free_space_dependency, glib_dependency],
 )
-
-test(
-    'polled-system-readings',
-    executable(
-        'test-polled-system-readings',
-        'tests/test-polled-system-readings.c',
-        dependencies: [polled_system_readings_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

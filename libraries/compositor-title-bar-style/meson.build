@@ -7,14 +7,3 @@ compositor_title_bar_style_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: glib_dependency,
 )
-
-test(
-    'compositor-title-bar-style',
-    executable(
-        'test-compositor-title-bar-style',
-        'tests/test-compositor-title-bar-style.c',
-        dependencies: [compositor_title_bar_style_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

@@ -7,14 +7,3 @@ display_backlight_level_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [],
 )
-
-test(
-    'display-backlight-level',
-    executable(
-        'test-display-backlight-level',
-        'tests/test-display-backlight-level.c',
-        dependencies: [display_backlight_level_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

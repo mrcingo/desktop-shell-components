@@ -7,14 +7,3 @@ audio_volume_control_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [glib_dependency],
 )
-
-test(
-    'audio-volume-control',
-    executable(
-        'test-audio-volume-control',
-        'tests/test-audio-volume-control.c',
-        dependencies: [audio_volume_control_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

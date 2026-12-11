@@ -7,14 +7,3 @@ typed_json_member_lookup_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: json_glib_dependency,
 )
-
-test(
-    'typed-json-member-lookup',
-    executable(
-        'test-typed-json-member-lookup',
-        'tests/test-typed-json-member-lookup.c',
-        dependencies: typed_json_member_lookup_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

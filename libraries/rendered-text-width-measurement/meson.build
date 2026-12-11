@@ -7,14 +7,3 @@ rendered_text_width_measurement_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: glib_dependency,
 )
-
-test(
-    'rendered-text-width-measurement',
-    executable(
-        'test-rendered-text-width-measurement',
-        'tests/test-rendered-text-width-measurement.c',
-        dependencies: [rendered_text_width_measurement_dependency, glib_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

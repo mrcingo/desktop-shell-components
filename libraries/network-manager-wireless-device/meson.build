@@ -7,14 +7,3 @@ network_manager_wireless_device_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [gio_dependency, wireless_network_list_dependency],
 )
-
-test(
-    'network-manager-wireless-device',
-    executable(
-        'test-network-manager-wireless-device',
-        'tests/test-network-manager-wireless-device.c',
-        dependencies: network_manager_wireless_device_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

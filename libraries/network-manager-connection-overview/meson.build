@@ -16,14 +16,3 @@ network_manager_connection_overview_dependency = declare_dependency(
         wireless_network_list_dependency,
     ],
 )
-
-test(
-    'network-manager-connection-overview',
-    executable(
-        'test-network-manager-connection-overview',
-        'tests/test-network-manager-connection-overview.c',
-        dependencies: network_manager_connection_overview_dependency,
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)

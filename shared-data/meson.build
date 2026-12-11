@@ -30,7 +30,7 @@ install_data(
 custom_target(
     'notification-sounds',
     output: ['notification-chime.wav', 'notification-critical-chime.wav'],
-    command: [find_program('python3'), files('../development-tools/generate-notification-sounds.py'), '@OUTDIR@'],
+    command: [find_program('python3'), files('generate-notification-sounds.py'), '@OUTDIR@'],
     install: true,
     install_dir: shared_data_directory,
 )

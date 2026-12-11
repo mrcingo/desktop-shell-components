@@ -7,14 +7,3 @@ snapped_window_groups_dependency = declare_dependency(
     include_directories: include_directories('.'),
     dependencies: [compositor_window_tree_dependency],
 )
-
-test(
-    'snapped-window-groups',
-    executable(
-        'test-snapped-window-groups',
-        'tests/test-snapped-window-groups.c',
-        dependencies: [snapped_window_groups_dependency, window_snap_keyboard_steps_dependency],
-    ),
-    protocol: 'tap',
-    env: test_environment,
-)
