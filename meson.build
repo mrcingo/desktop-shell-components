@@ -1,7 +1,7 @@
 project(
     'ds',
     'c',
-    version: '2.0.1',
+    version: '2.0.2',
     license: '0BSD',
     license_files: 'LICENSE',
     meson_version: '>=1.1.0',

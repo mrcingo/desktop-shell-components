@@ -10,7 +10,7 @@ your ``~/.config/ds/theme.css``, writes these
 files in ``~/.config``, and exits:
 
 - ``gtk-3.0/gtk.css``: GTK 3 applications: every widget, flat, in your colors
-- ``gtk-4.0/gtk.css``: GTK 4 and libadwaita applications: colors
+- ``gtk-4.0/gtk.css``: GTK 4 and libadwaita applications: colors, square windows
 - ``gtk-3.0/settings.ini``, ``gtk-4.0/settings.ini``: dark variant (other keys are kept)
 - ``swaylock/config``: the lock screen (Win+L)
 - ``swaynag/config``: sway's prompt bar

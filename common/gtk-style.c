@@ -705,6 +705,12 @@ static const char version_4_template[] = "/*\n"
                                          "    --popover-bg-color: $background;\n"
                                          "    --popover-fg-color: $text;\n"
                                          "    --border-color: $border;\n"
+                                         "    --window-radius: 0;\n"
+                                         "}\n"
+                                         "\n"
+                                         "/* Square windows: rounded corners are see-through on floating windows. */\n"
+                                         "window, window.csd, window.csd > .titlebar, window.csd > headerbar {\n"
+                                         "    border-radius: 0;\n"
                                          "}\n";
 
 char *
