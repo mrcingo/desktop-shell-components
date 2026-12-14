@@ -249,11 +249,15 @@ is_listed(
     const struct compositor_window          *window
 )
 {
-    if (!selection->leaves_out_titled_windows) {
-        return true;
+    if (selection->listing == WINDOW_TAB_STRIP_LISTS_FULLSCREEN_WINDOWS) {
+        return window->is_fullscreen;
     }
 
-    return !compositor_window_tree_shows_title_bar(tree, window);
+    if (selection->listing == WINDOW_TAB_STRIP_LISTS_UNTITLED_WINDOWS) {
+        return !compositor_window_tree_shows_title_bar(tree, window);
+    }
+
+    return true;
 }
 
 /* A new array borrowing the windows; free it with g_ptr_array_unref(). */

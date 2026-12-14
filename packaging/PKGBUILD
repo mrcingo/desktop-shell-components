@@ -19,7 +19,7 @@ pkgname=(
     dsdisplay
     dsnet
 )
-pkgver=2.0.0
+pkgver=2.0.1
 pkgrel=1
 pkgdesc='Login screen, bars, window menu, notifications and Alt+Tab switcher for sway'
 arch=(x86_64)

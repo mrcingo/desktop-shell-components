@@ -234,7 +234,7 @@ labels_show_window_titles(
     return window_label_format_uses_title(settings->fullscreen_label_format);
 }
 
-/* Fullscreen windows get the strip and lose their title bar, which titled-windows looks at. */
+/* Fullscreen windows get the strip, lose their title bar and may be all the bar lists. */
 static bool
 follows_fullscreen_windows(
     const struct workspace_window_bar_settings *settings
@@ -244,7 +244,7 @@ follows_fullscreen_windows(
         return true;
     }
 
-    return settings->leaves_out_titled_windows;
+    return settings->listing != WINDOW_TAB_STRIP_LISTS_EVERY_WINDOW;
 }
 
 /* Settings decide what the tracker must follow and how the panels look. */

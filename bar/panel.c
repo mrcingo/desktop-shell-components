@@ -501,8 +501,8 @@ arrange_listed_windows(
 )
 {
     const struct window_tab_strip_selection selection = {
-        .output                    = panel->settings->lists_every_workspace ? NULL : output,
-        .leaves_out_titled_windows = panel->settings->leaves_out_titled_windows,
+        .output  = panel->settings->lists_every_workspace ? NULL : output,
+        .listing = panel->settings->listing,
     };
 
     if (panel->settings->keeps_opening_order) {
@@ -652,6 +652,19 @@ anchored_edges_for(
     return LAYER_SHELL_WINDOW_EDGE_LEFT | LAYER_SHELL_WINDOW_EDGE_RIGHT | bar_edge_for(settings);
 }
 
+/* The overlay layer is the only one above fullscreen windows, so a bar listing them stays in view. */
+static GtkLayerShellLayer
+bar_layer_for(
+    const struct workspace_window_bar_settings *settings
+)
+{
+    if (settings->listing == WINDOW_TAB_STRIP_LISTS_FULLSCREEN_WINDOWS) {
+        return GTK_LAYER_SHELL_LAYER_OVERLAY;
+    }
+
+    return GTK_LAYER_SHELL_LAYER_BOTTOM;
+}
+
 static GtkWindow *
 create_edge_window(
     GtkApplication                             *application,
@@ -661,7 +674,7 @@ create_edge_window(
 {
     const struct layer_shell_window_options window_options = {
         .surface_namespace = "bar",
-        .layer             = GTK_LAYER_SHELL_LAYER_BOTTOM,
+        .layer             = bar_layer_for(settings),
         .monitor           = monitor,
         .anchored_edges    = anchored_edges_for(settings),
         .space_reservation = LAYER_SHELL_WINDOW_RESERVE_NO_SPACE, // the innermost edge panel space reserves it

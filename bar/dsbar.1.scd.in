@@ -59,7 +59,7 @@ changes.
 	*windows* = _workspace_|_all_ (all: every workspace)++
 	*close-buttons* = _true_|_false_ (an x on each tab; default false)++
 	*order* = _opened_|_workspace_ (opened: windows never move, a new one goes last; workspace: sorted by workspace, each led by its name, windows sharing the screen together)++
-	*titled-windows* = _list_|_leave-out_ (leave-out: leave out windows whose title bar is on screen)++
+	*lists* = _every_|_untitled_|_fullscreen_ (untitled: windows whose title bar is not on screen; fullscreen: fullscreen windows only, shown over them)++
 	*when-empty* = _show_|_hide_ (hide: the bar takes no space while it lists no window)
 
 *[fullscreen]*

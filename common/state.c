@@ -5,7 +5,8 @@
 #include "state.h"
 #include "json.h"
 
-static const char subscribed_event_names[] = "[\"window\", \"workspace\", \"output\", \"binding\", \"shutdown\"]";
+static const char subscribed_event_names[] = "[\"window\", \"workspace\", \"output\", \"binding\", \"shutdown\", \"tick\"]";
+static const char layout_change_tick[]     = "ds layout";
 
 struct compositor_state_tracker {
     const struct compositor_state_tracker_handler *handler;
@@ -275,6 +276,22 @@ handle_workspace_event(
     request_window_tree(tracker);
 }
 
+/* Other programs' ticks, and the one sway sends on subscribing, are not about windows. */
+static void
+handle_tick_event(
+    struct compositor_state_tracker *tracker,
+    JsonObject                      *event
+)
+{
+    const char *payload = typed_json_lookup_string_member(event, "payload");
+
+    if (g_strcmp0(payload, layout_change_tick) != 0) {
+        return;
+    }
+
+    request_window_tree(tracker);
+}
+
 static void
 handle_shutdown_event(
     struct compositor_state_tracker *tracker,
@@ -294,6 +311,7 @@ static const struct {
     {COMPOSITOR_IPC_EVENT_OUTPUT_CHANGED,           handle_layout_event   },
     {COMPOSITOR_IPC_EVENT_KEY_BINDING_TRIGGERED,    handle_binding_event  },
     {COMPOSITOR_IPC_EVENT_COMPOSITOR_SHUTTING_DOWN, handle_shutdown_event },
+    {COMPOSITOR_IPC_EVENT_TICK,                     handle_tick_event     },
 };
 
 static void
@@ -522,4 +540,19 @@ compositor_state_tracker_refresh_window_tree(
 )
 {
     request_window_tree(tracker);
+}
+
+/* sway answers requests in order, so the tick reaches others after the commands sent before it. */
+void
+compositor_state_tracker_announce_layout_change(
+    struct compositor_state_tracker *tracker
+)
+{
+    compositor_ipc_client_send_request(
+        tracker->ipc_client,
+        COMPOSITOR_IPC_REQUEST_SEND_TICK,
+        layout_change_tick,
+        NULL,
+        NULL
+    );
 }

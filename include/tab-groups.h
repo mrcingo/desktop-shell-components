@@ -38,10 +38,17 @@ struct window_tab_workspace {
 
 struct window_tab_strip;
 
+/** Which kind of window a strip lists. */
+enum window_tab_strip_listing {
+    WINDOW_TAB_STRIP_LISTS_EVERY_WINDOW,
+    WINDOW_TAB_STRIP_LISTS_UNTITLED_WINDOWS,   // leaves out windows whose title bar is on screen, as it names them
+    WINDOW_TAB_STRIP_LISTS_FULLSCREEN_WINDOWS, // only fullscreen windows, which have no title bar
+};
+
 /** Which windows a strip lists. */
 struct window_tab_strip_selection {
-    const struct compositor_output *output;                    // its visible workspace; NULL for every workspace
-    bool                            leaves_out_titled_windows; // windows whose title bar is on screen name themselves
+    const struct compositor_output *output;  // its visible workspace; NULL for every workspace
+    enum window_tab_strip_listing   listing; // which kind of window
 };
 
 /** Sorts the selected windows into groups of tabs.

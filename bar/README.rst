@@ -19,6 +19,14 @@ workspace starts with its name, and windows that share the screen (tiled
 together, or snapped side by side) sit next to each other, with a gap before
 other windows.
 
+Only fullscreen windows, which have no title bar, at the top, and only
+while there is one::
+
+    [bar]
+    position = top
+    lists = fullscreen
+    when-empty = hide
+
 Settings
 --------
 
@@ -38,7 +46,7 @@ Optional. In ``~/.config/ds/bar.ini``::
 - ``windows``: ``workspace`` (the one shown), ``all``. Default: ``workspace``.
 - ``close-buttons``: ``true``, ``false`` (an x on each tab). Default: ``false``.
 - ``order``: ``opened`` (never moves), ``workspace``. Default: ``opened``.
-- ``titled-windows``: ``list``, ``leave-out`` (title bar on screen). Default: ``list``.
+- ``lists``: ``every``, ``untitled`` (no title bar on screen), ``fullscreen`` (shown over them). Default: ``every``.
 - ``when-empty``: ``show``, ``hide`` (no space while empty). Default: ``show``.
 - ``strip`` in ``[fullscreen]``: ``true`` (name a fullscreen window at the top), ``false``. Default: ``false``.
 - ``label`` in ``[fullscreen]``: as ``label``. Default: ``{title} ({pid})``.

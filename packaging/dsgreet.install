@@ -4,10 +4,20 @@
 _old_configuration=/etc/greetd/login-greeter-compositor-configuration
 _new_configuration=/etc/greetd/dsgreet.conf
 
+# Its colors, written with dstheme, moved from the old configuration folder.
+_old_theme=/etc/xdg/desktop-shell-components/shared-theme.css
+_new_theme=/etc/xdg/ds/theme.css
+
 _follow_rename() {
     if grep -q "$_old_configuration" /etc/greetd/config.toml 2>/dev/null; then
         sed -i "s|$_old_configuration|$_new_configuration|" /etc/greetd/config.toml
         echo ":: /etc/greetd/config.toml now uses $_new_configuration"
+    fi
+
+    if [ -f "$_old_theme" ] && [ ! -e "$_new_theme" ]; then
+        mv "$_old_theme" "$_new_theme"
+        rmdir --ignore-fail-on-non-empty "$(dirname "$_old_theme")"
+        echo ":: The login screen's colors are now in $_new_theme"
     fi
 }
 

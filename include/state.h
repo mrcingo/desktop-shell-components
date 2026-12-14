@@ -104,6 +104,14 @@ compositor_state_tracker_follow_fullscreen_changes(struct compositor_state_track
  */
 void compositor_state_tracker_refresh_window_tree(struct compositor_state_tracker *tracker);
 
+/** Tells every component that windows were moved or resized.
+ *
+ * Commands sent over IPC, unlike key bindings, leave no trace other
+ * components see. This sends a tick after them, upon which every state
+ * tracker reads the window tree again. Call it after such commands.
+ */
+void compositor_state_tracker_announce_layout_change(struct compositor_state_tracker *tracker);
+
 /** Returns the IPC client, for further requests such as reading the bar's appearance. */
 struct compositor_ipc_client *compositor_state_tracker_get_ipc_client(struct compositor_state_tracker *tracker);
 

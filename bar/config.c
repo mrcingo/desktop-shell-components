@@ -7,7 +7,7 @@ static const char *const position_choices[]      = {"bottom", "top", NULL};
 static const char *const window_list_choices[]   = {"workspace", "all", NULL};
 static const char *const style_choices[]         = {"buttons", "tabs", NULL};
 static const char *const order_choices[]         = {"opened", "workspace", NULL};
-static const char *const titled_window_choices[] = {"list", "leave-out", NULL};
+static const char *const listing_choices[]       = {"every", "untitled", "fullscreen", NULL};
 static const char *const when_empty_choices[]    = {"show", "hide", NULL};
 static const char *const click_action_choices[]  = {"focus", "close", "nothing", "menu", NULL};
 
@@ -32,7 +32,7 @@ static const struct program_configuration_key known_keys[] = {
     {"bar",        "style"          },
     {"bar",        "close-buttons"  },
     {"bar",        "order"          },
-    {"bar",        "titled-windows" },
+    {"bar",        "lists"          },
     {"bar",        "when-empty"     },
     {"fullscreen", "strip"          },
     {"fullscreen", "label"          },
@@ -94,13 +94,13 @@ read_window_list_settings(
     settings->shows_close_buttons = program_configuration_file_read_boolean(configuration, "bar", "close-buttons", false);
     settings->keeps_opening_order = program_configuration_file_read_choice(configuration, "bar", "order", order_choices, 0) ==
                                     0;
-    settings->leaves_out_titled_windows = program_configuration_file_read_choice(
-                                              configuration,
-                                              "bar",
-                                              "titled-windows",
-                                              titled_window_choices,
-                                              0
-                                          ) == 1;
+    settings->listing = program_configuration_file_read_choice(
+        configuration,
+        "bar",
+        "lists",
+        listing_choices,
+        WINDOW_TAB_STRIP_LISTS_EVERY_WINDOW
+    );
 }
 
 static void

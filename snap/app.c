@@ -90,6 +90,7 @@ run_command(
 {
     g_debug("command: %s", command);
     compositor_ipc_client_send_request(ipc_client_of(snap), COMPOSITOR_IPC_REQUEST_RUN_COMMAND, command, NULL, NULL);
+    compositor_state_tracker_announce_layout_change(snap->compositor_state);
 }
 
 /* Every placement ends with the placed window focused, as after a drag on Windows. */
